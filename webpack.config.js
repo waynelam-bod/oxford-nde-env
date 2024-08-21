@@ -10,11 +10,13 @@ sharedMappings.register(
   [/* mapped paths to share */]);
 
 module.exports = {
+  context: path.resolve(__dirname), // Sets the context to the directory where webpack.config.js is
   output: {
     uniqueName: "customModule",
     publicPath: 'auto',
   },
   optimization: {
+    minimize: true,
     runtimeChunk: false
   },
   resolve: {
@@ -37,7 +39,13 @@ module.exports = {
   plugins: [
     new CopyWebpackPlugin({
       patterns: [
-        { from: 'src/assets', to: 'assets' } // Adjust the paths as needed
+        { from: 'src/assets', to: 'assets', 
+		  noErrorOnMissing: true,
+		  globOptions: {             
+			ignore: [
+              "**/.gitkeep", // Make sure this matches exactly the files you want to exclude
+              "**/.*" // This pattern excludes all hidden files
+            ] } } // Adjust the paths as needed
       ]
     }),
     new ModuleFederationPlugin({
