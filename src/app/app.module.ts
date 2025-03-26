@@ -5,15 +5,19 @@ import {createCustomElement, NgElementConstructor} from "@angular/elements";
 import {Router} from "@angular/router";
 import {selectorComponentMap} from "./custom1-module/customComponentMappings";
 import {TranslateModule} from "@ngx-translate/core";
-
+import { CommonModule } from '@angular/common';
+import { AutoAssetSrcDirective } from './services/auto-asset-src.directive';
 
 export const AppModule = ({providers}: {providers:any}) => {
    @NgModule({
     declarations: [
-      AppComponent
+      AppComponent,
+      AutoAssetSrcDirective
     ],
+    exports: [AutoAssetSrcDirective],
     imports: [
       BrowserModule,
+      CommonModule,
       TranslateModule.forRoot({})
     ],
     providers: providers,
