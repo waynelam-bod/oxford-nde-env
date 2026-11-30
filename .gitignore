@@ -45,11 +45,14 @@ testem.log
 /search-console.log
 /search-network.log
 /search-snapshot.yml
+proxy-live.log
 
 # System files
 .DS_Store
 Thumbs.db
 
 #AI files
+.github
 todos.md
 patches
+brain
