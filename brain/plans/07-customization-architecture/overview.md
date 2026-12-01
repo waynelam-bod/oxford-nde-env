@@ -1,7 +1,7 @@
-# Customization architecture: Item 8, open backlog ID 7
+# Customization architecture: Item 8, open backlog ID 8
 
 - Status: planning complete; **phase 01 in progress, real-host baseline gate pending; phases 02-14 pending**. Isolated evidence: [[plans/07-customization-architecture/baseline]]. Planning baseline: `bbc34fe` (2026-12-01).
-- Identity: `todos.md`, section **Item 8**, unchecked `7.` beginning "Review the existing mechanism". Section Item 7 is the separate completed Google holdings task. Never complete or dispatch by numeric ID alone.
+- Identity: current supplied adapter **ID 8**, section **Item 8**, title beginning "Review the existing mechanism". Older notes refer to ID 7; they are historical. `todos.md` is absent in this worktree. Section Item 7 is the separate completed Google holdings task and stays untouched. Never complete or dispatch by numeric ID alone.
 - Planning checklist: [x] read brain principles and relevant notes; [x] inspect current source and unmerged evidence; [x] compare designs; [x] bound phases and verification; [x] link the open backlog entry.
 
 ## Context and scope
@@ -28,6 +28,7 @@
 
 ## Dispatch order
 
+- Order 8 is planning remediation only. The next independently executable step is the offline fixture-provenance audit in [[plans/07-customization-architecture/phase-01-baseline]]; scheduling must reassess before execution. No phase 02 dispatch, phase 01 acceptance or parent completion is authorized by this plan.
 - Use the exact section/title and this path in every dispatch. Do not mark the parent done until final acceptance.
 - Execute sequentially in the linked order. Each phase ships independently with its own focused tests and conventional commit. Thirteen small implementation phases separate global transport, data and presentation risks; phase 14 is acceptance only.
 - [ ] [[plans/07-customization-architecture/phase-01-baseline]]
@@ -47,6 +48,10 @@
 
 ## Verification and handoff
 
+- Order 8 integration check (2026-12-01): `git worktree list` reports the primary checkout on documented target `main` and the assigned `8-0-task` worktree, both initially at `db4eb0c`. Read-only policy evidence: `brain/codebase/noodle-codex-managed-policy.md` in the primary checkout (absent in this worktree). No primary checkout or Noodle state edits. A separate `git -C ../.. symbolic-ref --short HEAD` was denied by the execution environment; branch confirmation comes from worktree inventory, not that command.
+- Order 7 merge check exited 128. The prompt reports the primary branch changed to main; this removes the known branch mismatch but does not prove the merge check repaired. The exact failed command/stderr is unavailable in the supplied evidence. Merge prerequisite remains unresolved: scheduler/integrator must inspect that failure and verify the configured target before any retry; do not rerun the unchanged failed check or merge here.
+- Current remediation verification is documentation-only: validate changed wikilinks and index reachability, inspect the intended-file diff, run `git diff --check`, and commit planning artifacts. Historical commands/results below are not new execution claims.
+- Order 8 results: PowerShell wikilink validation passed (30 links across four changed plans); unchanged root/plans indexes reach this overview and its phase/baseline/testing links. Full four-file diff reviewed; `git diff --check` passed. `git worktree list` reconfirmed primary `main` before handoff. Runtime tests/build/lint were not run for this documentation-only remediation. No brain files were added/removed, so indexes require no edits.
 - Commands, baseline protocol, parity matrix and performance gates: [[plans/07-customization-architecture/testing]]. No implementation or Noodle state mutation belongs to this planning session.
 - Planning validation: app typecheck passed using `yarn node node_modules/typescript/bin/tsc --noEmit -p tsconfig.app.json`. Yarn 1.22.22 is available; `yarn exec tsc --noEmit -p tsconfig.app.json` failed because the linked dependencies expose no `tsc` binary shim. Use the explicit yarn-node commands in testing.md on this checkout.
 - Historical acceptance for ELD and browse is context, not a fresh browser performance baseline. No browser timings, new UI checks or deployment claims are implied by this plan.

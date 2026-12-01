@@ -2,9 +2,19 @@
 
 Back to [[plans/07-customization-architecture/overview]]; protocol: [[plans/07-customization-architecture/testing]].
 
-- Status: isolated harness captured; **real-host baseline and phase 01 acceptance pending**. Parent Item 8/ID 7 stays open; do not dispatch phase 02 from this evidence alone.
+- Status: isolated harness captured; **real-host baseline and phase 01 acceptance pending**. Current parent identity is adapter ID 8 / Item 8; ID 7 references below describe earlier adapter identity. Parent stays open; do not dispatch phase 02 from this evidence alone.
 - Source: `662d94a`, with planning commit `46038dc` verified as an ancestor. Worktree initially clean. Phase 01 has no predecessor; planning evidence and historical browse/Print & Deliver notes were read. No primary-checkout or Noodle runtime mutation.
 - Runtime code, public interfaces and dependency manifests are unchanged. This harness measures actual `TopbarAnnouncementService`, `PrintDeliverService` and `printDeliverUpdates` against synthetic inputs, not the full application.
+
+## Order 8 read-only remediation audit (2026-12-01)
+
+- Reviewed `tests/customization-lifecycle.spec.ts`, `record-type.service.ts`, the host inventory and prior failed discovery below. No host access, isolated rerun, readiness or long trial was performed. Source at audit: `db4eb0c`. Existing isolated hashes/counts remain historical measurements.
+- Discovery resolves a card's first full-display `docid` to `Search.entities`, then uses first-match PNX/alma-stripped suffix fallback. Missing links produce unresolved records; first-match fallback does not establish uniqueness. The ordered PNX hash includes nulls. There is no verified mapping for all ten cards of `Oxford reference`; the other two changed candidates resolved ten but lacked ELD.
+- Readiness currently classifies `Object.values(Search.entities)` and hashes cache iteration order; it asserts ten cards without proving ten resolved on-page records. It does not share discovery's ordered-card resolver or repeat qualification in a fresh guest context. Correct both probes before treating readiness as a gate. No live run is justified by a documentation change alone.
+- Classifier evidence: LibGuides uses `control.originalsourceid` prefix `oai:libguides.com:az`; ELD requires `display.rights` beginning legaldeposit/legal deposit, with existing precedence for open government licence, ELDOAI source, map and book fallback. Ordinary means a resolved PNX returning null. A link label, ELD delivery alone or an unresolved PNX cannot establish these classes. Print & Deliver eligibility remains a separate classifier.
+- Available native evidence is limited to separate `harry` and `JSTOR` category probes and four exhausted mixed candidates. It provides no verified guest query containing all categories on one ten-card page. No documented controlled host dataset, ten-record manifest, dataset owner/access procedure, native unlinked-card mapping contract or host release/version is established in the reviewed evidence. These are unavailable prerequisites, not pending successful checks.
+- Chosen remediation: obtain provenance before another candidate run; prefer a versioned dataset served through an approved test host's native search/delivery contracts. Native discovery is an alternative only with evidence supporting each candidate. Local response replay may validate the resolver but never satisfy real-host acceptance. Exact qualification/stop rules: [[plans/07-customization-architecture/testing]]. Next offline step and independently scheduled boundaries: [[plans/07-customization-architecture/phase-01-baseline]].
+- Checklist: [x] inspect shipped harness/contracts read-only; [x] identify coverage mismatch; [x] define provenance/resolution/repeatability gates; [x] preserve phase/parent gates. Fixture acquisition, probe correction and execution are future work, not completed checklist items.
 
 ## Environment and reproducibility
 
