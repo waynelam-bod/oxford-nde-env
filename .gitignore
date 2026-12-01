@@ -55,4 +55,6 @@ Thumbs.db
 .github
 todos.md
 patches
-brain
+brain/*
+todos.md
+.obsidian
