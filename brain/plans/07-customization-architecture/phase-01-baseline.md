@@ -2,7 +2,7 @@
 
 Back to [[plans/07-customization-architecture/overview]]
 
-- Status: pending.
+- Status: in progress; isolated evidence/harness shipped, real-host baseline acceptance pending. See [[plans/07-customization-architecture/baseline]] for results and remaining gates. Phase 02 must wait.
 - Dependency: None; first implementation dispatch.
 
 ## Goal

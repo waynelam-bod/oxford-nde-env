@@ -30,3 +30,4 @@
 ## Customization architecture
 - [[codebase/customization-boundaries]]
 - [[plans/07-customization-architecture/overview]]
+- [[plans/07-customization-architecture/baseline]]
