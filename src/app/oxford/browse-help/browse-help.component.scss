@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+#browse-text {
+  max-width: 75rem;
+  margin: 2rem auto;
+  padding-inline: 1rem;
+  color: var(--sys-on-surface);
+  font: var(--sys-body-large);
+  overflow-wrap: anywhere;
+}
+
+h2, h3 {
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+ul {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+
+li {
+  margin-block: .75rem;
+}
+
+a {
+  color: var(--sys-primary);
+  text-decoration: underline;
+}
