@@ -1,0 +1,71 @@
+# Phase 01 baseline and host contracts
+
+Back to [[plans/07-customization-architecture/overview]]; protocol: [[plans/07-customization-architecture/testing]].
+
+- Status: isolated harness captured; **real-host baseline and phase 01 acceptance pending**. Parent Item 8/ID 7 stays open; do not dispatch phase 02 from this evidence alone.
+- Source: `662d94a`, with planning commit `46038dc` verified as an ancestor. Worktree initially clean. Phase 01 has no predecessor; planning evidence and historical browse/Print & Deliver notes were read. No primary-checkout or Noodle runtime mutation.
+- Runtime code, public interfaces and dependency manifests are unchanged. This harness measures actual `TopbarAnnouncementService`, `PrintDeliverService` and `printDeliverUpdates` against synthetic inputs, not the full application.
+
+## Environment and reproducibility
+
+- Windows, Node 22.21.1, yarn 1.22.22, TypeScript 5.5.4, Playwright 1.65.1, esbuild 0.23.0 (existing transitive dependency). Browser/version and bundle/fixture SHA-256 are attached by the scenario. esbuild resolves the installed project compiler options; this is neither the Angular development server nor the production bundle.
+- Chromium guest contexts; desktop 1440x900 and narrow viewport 390x844, default desktop user agent/device scale/touch behavior for both. No CPU/network throttling. Fresh document per trial; no host cache, HTTP data or authentication. A Playwright-fulfilled localhost page needs no running server.
+- Five trials per viewport; six immutable fixtures (1/100/1000 cached deliveries x 10/100 neutral article nodes). Each trial initializes/disposes services six times; each fixture has ten unrelated store/DOM bursts and ten equal-content cache dictionary replacements plus direct transform probes. Thirty seconds idle at the largest fixture per trial. Warm samples are separate. No host navigation, actual record rendering or Angular module bootstrap is simulated.
+- `CustomizationSample` contains only route category, fixture sizes, phase, counters, elapsed time and resource totals. Attachments contain numeric samples, hashes, viewport and tool versions; no JWTs, request URLs, page snapshots or credentials. Trace, screenshot and video are off.
+- Counters: observer callback elapsed time (includes synchronous nested query work), document `querySelector` calls and matched results, store selector calls/emissions, dispatches, explicit transform probes/time, JSON serialization calls and >50ms long tasks. Cache-replacement serialization counts include both service work and direct probes. Selector calls are not memoized projector executions; matched results are not browser-internal nodes inspected.
+- Resources count this fixture's active MutationObservers and store subscriptions, plus DOM nodes. Translation/router subscriptions, timers/frames, patch layers, heap/GC and custom-element injector retention are not measured. Timing boundaries include event-loop waits; callback time and direct-transform time are reported separately. Long-task delivery can cross phase boundaries; these counters do not establish attribution.
+
+## Isolated numeric evidence (2026-12-01)
+
+- Chromium `159.0.8154.6`; service bundle SHA-256 `0dd718d5ce0f51fc911212213f290b80eeec2ce0c720739235d12c405ee9a336`.
+- Both viewports: all six sizes, five trials each (250 samples total). Each ten-burst sample had exactly 10 callbacks/document queries, zero selector emissions, serializations or dispatches. Callback time median 0-0.1ms, overall range 0-0.3ms. Ten dictionary replacements emitted ten selections and caused exactly `40 * cached deliveries` serializations (half service work, half direct probes), with zero dispatches.
+- 30s idle: desktop median 30005.5ms [30001.1,30011.2], narrow median 30005.3ms [30002.2,30009.2]; zero callbacks/scans/dispatches/selector emissions. All measured post-destruction resources, callbacks and dispatches were zero. No long tasks occurred in measured phases. These statements apply only to the instrumented services.
+- Times below are medians [min,max] across five trials, in milliseconds. Direct transform totals cover ten probes; burst elapsed includes timer waits and is not interaction latency. Small callback durations approach clock resolution; timing ranges often exceed 10% of median, so stabilize timing before applying regression thresholds. No before/after comparison is justified yet.
+
+| Viewport | Deliveries/cards | Direct transform total | Cache-replacement elapsed | Unrelated-burst elapsed |
+| --- | --- | --- | --- | --- |
+| 1440 | 1/10 | 0.2 [0.1,0.5] | 49.0 [45.8,50.8] | 24.4 [23.9,27.8] |
+| 1440 | 1/100 | 0.1 [0,0.3] | 48.6 [46.4,51.6] | 48.5 [46.5,53.2] |
+| 1440 | 100/10 | 1.1 [0.8,2.0] | 51.3 [47.5,54.3] | 47.0 [44.5,50.9] |
+| 1440 | 100/100 | 1.1 [0.8,2.0] | 50.2 [48.3,54.5] | 49.7 [43.9,52.0] |
+| 1440 | 1000/10 | 8.9 [5.9,10.4] | 59.4 [52.3,62.5] | 45.9 [44.1,48.6] |
+| 1440 | 1000/100 | 7.7 [5.3,8.7] | 57.4 [56.1,62.6] | 48.2 [45.8,50.2] |
+| 390 | 1/10 | 0.3 [0.1,0.3] | 49.0 [44.5,49.9] | 25.3 [24.0,26.3] |
+| 390 | 1/100 | 0.2 [0,0.2] | 46.3 [45.9,49.8] | 49.4 [45.3,52.3] |
+| 390 | 100/10 | 1.4 [0.4,1.6] | 49.5 [45.9,50.9] | 47.4 [44.4,49.5] |
+| 390 | 100/100 | 1.0 [0.5,1.1] | 49.2 [47.1,52.7] | 46.9 [46.0,51.0] |
+| 390 | 1000/10 | 8.5 [6.8,10.1] | 59.3 [58.0,60.3] | 46.5 [44.7,49.2] |
+| 390 | 1000/100 | 8.4 [5.2,11.2] | 57.2 [55.6,59.0] | 47.3 [45.3,47.7] |
+
+- Fixture SHA-256 (input plus neutral-card count; invariant across trials):
+
+| Deliveries/cards | SHA-256 |
+| --- | --- |
+| 1/10 | `d4ddba2e590aea7e4ea029dd952a6cc6a3a52051501f60eb11d742d2f0de30d4` |
+| 1/100 | `4462988da8ef145e5caa17c41bbf8e8056655a1ea0a92b51bd47a883391ccc91` |
+| 100/10 | `8d73c2ef8c931bd1419163903b0bdf1c785a5c813cd1f1b8226f706f6a4b56f4` |
+| 100/100 | `fc474e088a6c5c1b6ba5381c7b0c67eceb118ca684e45c741f27fa157b67a2e7` |
+| 1000/10 | `b8861663945a4926119c33f307e49d03ebebc2a2c9169927b6ac5bf5d9bc0dcb` |
+| 1000/100 | `d7d3ad512215a58b868e1248463cd1e98503d2714d24f56b6ab7c16124ee4d7c` |
+
+- Verification passed: app and Angular spec typechecks using the explicit yarn-node commands in testing.md; independent strict harness typecheck; Playwright discovery (two scenarios); focused Chromium run (two passed, 312.61s); phase/index links and planning-ancestor check. No pre-existing type errors in those scopes. Lint unavailable (no target); production build/unit suite not run for this evidence-only change.
+- The first browser invocation failed because the sandbox cache lacked Chromium; the documented cache override resolved it. An intermediate run was interrupted after desktop passed to persist passing-test evidence with the default reporter. Final sanitized JSON samples are retained under `tmp/customization-baseline/*/customization-baseline.json`; the tables/hashes above are the checked-in numeric evidence. `git diff --check` is required before commit.
+
+## Host contract inventory and confidence
+
+| Contract | Evidence and limit |
+| --- | --- |
+| Six mappings | `customComponentMappings.ts`: `nde-browse-home-page`, `nde-logo`, `custom-announcements-loader`, `custom-topbar-announcement`, `custom-location-info-loader`, `nde-footer`. Source proves registration keys only. No fresh host evidence for append/replace semantics or per-record hook inputs. |
+| Bootstrap ownership | `app.module.ts` reuses registered constructors and returns a fresh subclass per known lookup; unknown returns undefined. `bootstrap.ts` loads CSS before module bootstrap. Original-injector reuse, concurrent bootstrap and host shell ownership remain runtime characterization gaps. |
+| Existing inputs | Logo `logos` and `alt`; chat `config`; location loader has no record input. Footer nests location/chat/record-message components. No supported per-record mapping can be inferred from these definitions. |
+| Delivery store read | `print-deliver.service.ts`: `full-display.selectedRecordId`, `Search.entities[id].pnx`, `Delivery.entities`, `user.isLoggedIn`/`jwt`. Synthetic store exercises guest/no-dispatch and identity-preserving emissions; does not verify host selectors or reducers. |
+| Delivery action | Existing service uses `[Merge-Delivery] Done merge physical Service links into delivery`, payload `{ delivery: { recordId, delivery } }`. Source comment cites host action `71996.uu` and `updateOne`; historical Print & Deliver evidence supports native rendering. Host version/action compatibility has not been reverified in this session. |
+| Record classification | `record-type.service.ts` reads `Search.ids/entities`, direct/alma-suffix/PNX aliases; distinct ELD/LibGuides classifier from delivery eligibility. No new action or hook verified. |
+| Browse | Existing `BrowseNavigationService` reads `browse-search` and dispatches `[Browse Search] Reset Browse Search`; historical browse evidence describes native landing-hook replacement. Fresh real-host Back/Forward/late-response verification pending. |
+| Presentation anchors | Topbar queries `nde-header`; location queries `.getit-library-title`; footer owns loader/component mounts. These are DOM fallbacks, not proven supported host mappings. Scope/availability store fields and header/location native hooks are unverified. |
+
+## Acceptance gaps
+
+- Local configured host `http://127.0.0.1:4201` refused the HTTP probe. A bounded guest fetch of the configured upstream `oxford-psb.primo.exlibrisgroup.com` failed with `ENOTFOUND`; starting the local proxy cannot supply that missing upstream. No host view/version or mixed ELD/LibGuides fixture was available. No deployment attempted. Historical notes are not fresh acceptance.
+- Pending: five comparable real-host desktop/mobile trials using the full route sequence and 30-second idle on each key route; actual module bootstrap/unmount, all watchers/patches/subscriptions, store scope/availability contracts, screenshots/accessibility, production transport and previously completed host rules.
+- No browser speedup or full behavior parity is claimed. Retain current architecture until the relevant baseline/contract gate is met; final parent acceptance still belongs to phase 14.

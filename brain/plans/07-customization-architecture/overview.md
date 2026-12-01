@@ -1,6 +1,6 @@
 # Customization architecture: Item 8, open backlog ID 7
 
-- Status: planning complete; **all implementation phases remain pending**. Baseline: `bbc34fe` (2026-12-01).
+- Status: planning complete; **phase 01 in progress, real-host baseline gate pending; phases 02-14 pending**. Isolated evidence: [[plans/07-customization-architecture/baseline]]. Planning baseline: `bbc34fe` (2026-12-01).
 - Identity: `todos.md`, section **Item 8**, unchecked `7.` beginning "Review the existing mechanism". Section Item 7 is the separate completed Google holdings task. Never complete or dispatch by numeric ID alone.
 - Planning checklist: [x] read brain principles and relevant notes; [x] inspect current source and unmerged evidence; [x] compare designs; [x] bound phases and verification; [x] link the open backlog entry.
 
