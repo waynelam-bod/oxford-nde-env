@@ -18,10 +18,112 @@ interface CustomizationSample {
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
+// Discovery is deliberately separate from readiness: at most three changed native
+// queries, plus one fresh-context confirmation only if a mixed fixture is found.
+test('real-host bounded mixed-fixture discovery', async ({ browser }, testInfo) => {
+  test.skip(process.env.OXFORD_HOST_DISCOVERY !== '1', 'Requires the documented local proxy');
+  test.setTimeout(240_000);
+  const candidates = ['Oxford reference', 'early English books', 'British history online'];
+  const attempts: unknown[] = [];
+  let verifiedQuery: string | null = null;
+  const probe = async (term: string) => {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    try {
+      await page.goto('http://127.0.0.1:4201/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
+        { waitUntil: 'domcontentloaded', timeout: 15_000 });
+      await page.locator('solo-help').first().waitFor({ state: 'attached', timeout: 20_000 });
+      await page.evaluate(() => {
+        const injector = (document.querySelector('nde-footer') as any)?.ngElementStrategy?.injector;
+        const services = Object.fromEntries([...injector.records.entries() as Iterable<[any, any]>]
+          .filter(([token, record]) => token?.name && record?.value)
+          .map(([token, record]) => [token.name, record.value]));
+        const probe: any = { classifier: services.RecordTypeService };
+        (window as any).__customizationDiscovery = probe;
+        probe.subscription = services.PrintDeliverService.store.subscribe((state: unknown) => { probe.state = state; });
+      });
+      const input = page.locator('input[placeholder="Enter your search here"]').first();
+      await input.fill(term, { timeout: 10_000 });
+      await input.press('Enter');
+      await page.waitForFunction(term => {
+        const state = (window as any).__customizationDiscovery.state;
+        return location.pathname.endsWith('/search') && state.Search?.status === 'success' &&
+          JSON.stringify(state.Search?.searchParams || {}).includes(term) &&
+          document.querySelectorAll('nde-search-result-item-container .search-result-item.card').length === 10;
+      }, term, { timeout: 20_000 });
+      const snapshot = () => page.evaluate(async () => {
+        const { state, classifier } = (window as any).__customizationDiscovery;
+        const entities = state.Search?.entities || {};
+        const cards = [...document.querySelectorAll('nde-search-result-item-container .search-result-item.card')];
+        // Resolve each rendered card, not the whole cache: cached off-page records
+        // must never satisfy the same-page mixed-class prerequisite.
+        const records = cards.map(card => {
+          const link = card.querySelector<HTMLAnchorElement>('a[href*="/nde/fulldisplay"]');
+          const id = link && new URL(link.href, location.origin).searchParams.get('docid');
+          if (!id) return undefined;
+          return entities[id] || Object.entries<any>(entities).find(([key, record]) => {
+            const pnxId = record?.pnx?.control?.recordid?.[0] || record?.pnx?.search?.recordid?.[0];
+            const cleanId = id.replace(/^alma/i, '');
+            return pnxId === id || (cleanId && (key.endsWith(cleanId) || pnxId?.endsWith(cleanId)));
+          })?.[1];
+        });
+        const classes: Record<string, number> = {};
+        for (const record of records) {
+          if (!record?.pnx) continue;
+          const type = classifier.detectRecordType(record.pnx) || 'ordinary';
+          classes[type] = (classes[type] || 0) + 1;
+        }
+        const bytes = new TextEncoder().encode(JSON.stringify(records.map(record => record?.pnx || null)));
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+          b => b.toString(16).padStart(2, '0')).join('');
+        return { classes, cards: cards.length, resolved: records.filter(record => record?.pnx).length,
+          cachedRecords: Object.keys(entities).length,
+          deliveries: Object.keys(state.Delivery?.entities || {}).length, hash };
+      });
+      const first = await snapshot();
+      await page.waitForTimeout(1_000);
+      const second = await snapshot();
+      const stable = JSON.stringify(first) === JSON.stringify(second);
+      const mixed = second.resolved === 10 && !!second.classes.LIBGUIDES && !!second.classes.ordinary &&
+        Object.keys(second.classes).some(key => key.startsWith('ELD'));
+      const result = { query: term, first, second, stable, mixed };
+      attempts.push(result);
+      return result;
+    } catch (error) {
+      // Never retain exception messages: browser errors can contain URLs/DOM text.
+      attempts.push({ query: term, failure: error instanceof Error ? error.name : 'UnknownError' });
+      return null;
+    } finally {
+      await page.evaluate(() => (window as any).__customizationDiscovery?.subscription?.unsubscribe()).catch(() => {});
+      await context.close();
+    }
+  };
+  try {
+    for (const term of candidates) {
+      const candidate = await probe(term);
+      if (!candidate?.mixed || !candidate.stable) continue;
+      const confirmation = await probe(term);
+      if (confirmation?.mixed && confirmation.stable &&
+          JSON.stringify(candidate.second) === JSON.stringify(confirmation.second)) verifiedQuery = term;
+      // One confirmation is the bound even if the host fixture changed underneath us.
+      break;
+    }
+  } finally {
+    const path = testInfo.outputPath('customization-fixture-discovery.json');
+    await writeFile(path, JSON.stringify({ browser: browser.version(), viewport: { width: 1440, height: 900 },
+      environment: 'local development proxy; fresh guest context per native query; no throttling',
+      candidates, verifiedQuery, attempts }, null, 2));
+    await testInfo.attach('customization-fixture-discovery.json', { path, contentType: 'application/json' });
+  }
+  expect(verifiedQuery !== null, 'No verified same-page mixed fixture; stop before readiness or long trials').toBe(true);
+});
+
 // Opt-in bounded gate. Do not spend five trials measuring an unsuitable host fixture.
 // This uses Angular development metadata only in the local proxy; it is not a host API.
 test('real-host phase-01 readiness', async ({ page, browser }, testInfo) => {
   test.skip(process.env.OXFORD_HOST_PREFLIGHT !== '1', 'Requires the documented local proxy');
+  const mixedQuery = process.env.OXFORD_BASELINE_QUERY?.trim();
+  expect(!!mixedQuery, 'Set OXFORD_BASELINE_QUERY only after same-page fixture verification; no failed default retry').toBe(true);
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const samples: unknown[] = [];
@@ -119,7 +221,7 @@ test('real-host phase-01 readiness', async ({ page, browser }, testInfo) => {
     // Separate bounded probes established ELD and LibGuides availability. The
     // combined candidate must actually render all three classes before long runs.
     for (const [queryClass, term] of [
-      ['mixed-candidate', process.env.OXFORD_BASELINE_QUERY || 'harry OR JSTOR']]) {
+      ['mixed-candidate', mixedQuery!]]) {
       const input = page.locator('input[placeholder="Enter your search here"]').first();
       await input.fill(term, { timeout: 10_000 });
       await input.press('Enter');
