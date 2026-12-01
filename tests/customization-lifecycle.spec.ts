@@ -18,6 +18,159 @@ interface CustomizationSample {
 
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
+// Opt-in bounded gate. Do not spend five trials measuring an unsuitable host fixture.
+// This uses Angular development metadata only in the local proxy; it is not a host API.
+test('real-host phase-01 readiness', async ({ page, browser }, testInfo) => {
+  test.skip(process.env.OXFORD_HOST_PREFLIGHT !== '1', 'Requires the documented local proxy');
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const samples: unknown[] = [];
+  const fixtures: { queryClass: string; classes: Record<string, number>; records: number;
+    deliveries: number; cards: number; hash: string }[] = [];
+  let contract: unknown;
+  await page.addInitScript(() => {
+    const counters = { callbacks: 0, callbackMs: 0, documentQueries: 0, matchedNodes: 0 };
+    let activeObservers = 0;
+    let inCustomCallback = false;
+    // The development proxy puts this checkout's remote in this chunk. Stack-based
+    // attribution has overhead; these counts cannot establish uninstrumented latency.
+    const fromRemote = () => inCustomCallback || new Error().stack?.includes('/src_bootstrap_ts.js:') === true;
+    const Observer = window.MutationObserver;
+    const ownedObservers = new WeakSet<MutationObserver>();
+    const active = new WeakSet<MutationObserver>();
+    const observe = Observer.prototype.observe;
+    const disconnect = Observer.prototype.disconnect;
+    // Keep native enumerable prototype methods: Zone.js patchClass enumerates
+    // them during host startup; subclass overrides hide them from that patch.
+    Observer.prototype.observe = function (target, options) {
+      observe.call(this, target, options);
+      if (ownedObservers.has(this) && !active.has(this)) { activeObservers++; active.add(this); }
+    };
+    Observer.prototype.disconnect = function () {
+      disconnect.call(this);
+      if (active.delete(this)) activeObservers--;
+    };
+    window.MutationObserver = new Proxy(Observer, {
+      construct(_target, [callback]: [MutationCallback]) {
+        const owned = fromRemote();
+        const observer = new Observer((records, observer) => {
+          if (!owned) { callback(records, observer); return; }
+          const previous = inCustomCallback;
+          const start = performance.now();
+          inCustomCallback = true;
+          counters.callbacks++;
+          try { callback(records, observer); }
+          finally { counters.callbackMs += performance.now() - start; inCustomCallback = previous; }
+        });
+        if (owned) ownedObservers.add(observer);
+        return observer;
+      }
+    });
+    const query = document.querySelector.bind(document);
+    const queryAll = document.querySelectorAll.bind(document);
+    document.querySelector = ((selector: string) => {
+      const result = query(selector);
+      if (fromRemote()) { counters.documentQueries++; counters.matchedNodes += Number(!!result); }
+      return result;
+    }) as typeof document.querySelector;
+    document.querySelectorAll = ((selector: string) => {
+      const result = queryAll(selector);
+      if (fromRemote()) { counters.documentQueries++; counters.matchedNodes += result.length; }
+      return result;
+    }) as typeof document.querySelectorAll;
+    (window as any).__customizationHostProbe = {
+      snapshot: () => ({ ...counters, activeObservers, nodes: document.getElementsByTagName('*').length })
+    };
+  });
+  try {
+    const response = await page.goto('http://127.0.0.1:4201/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
+      { waitUntil: 'domcontentloaded', timeout: 15_000 });
+    expect(response?.status()).toBe(200);
+    await page.locator('solo-help').first().waitFor({ state: 'attached', timeout: 20_000 });
+    contract = await page.evaluate(() => {
+      const footer = document.querySelector('nde-footer') as any;
+      const injector = footer?.ngElementStrategy?.injector;
+      if (!injector?.records) throw new Error('Local development injector metadata unavailable');
+      const services = Object.fromEntries([...injector.records.entries() as Iterable<[any, any]>]
+        .filter(([token, record]) => token?.name && record?.value)
+        .map(([token, record]) => [token.name, record.value]));
+      const keys = ['nde-browse-home-page', 'nde-logo', 'custom-announcements-loader',
+        'custom-topbar-announcement', 'custom-location-info-loader', 'nde-footer'];
+      const probe = (window as any).__customizationHostProbe;
+      probe.services = services;
+      probe.storeSubscription = services.PrintDeliverService.store.subscribe((state: unknown) => { probe.state = state; });
+      return { definitions: keys.map(key => ({ key, defined: !!customElements.get(key) })),
+        services: ['HomeBannerService', 'NetworkInterceptorService', 'TopbarAnnouncementService',
+          'PrintDeliverService', 'BrowseNavigationService', 'LocationInfoService', 'RecordTypeService']
+          .map(key => ({ key, instantiated: !!services[key] })),
+        footerConnected: footer.isConnected, headerCount: document.querySelectorAll('nde-header').length };
+    });
+    samples.push({ phase: 'home-ready', ...await page.evaluate(() => (window as any).__customizationHostProbe.snapshot()) });
+    await page.evaluate(async () => {
+      const aside = document.createElement('aside');
+      document.body.append(aside);
+      for (let burst = 0; burst < 10; burst++) {
+        aside.append(document.createElement('span'));
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+      aside.remove();
+    });
+    samples.push({ phase: 'home-after-ten-dom-bursts', ...await page.evaluate(() => (window as any).__customizationHostProbe.snapshot()) });
+    // Separate bounded probes established ELD and LibGuides availability. The
+    // combined candidate must actually render all three classes before long runs.
+    for (const [queryClass, term] of [
+      ['mixed-candidate', process.env.OXFORD_BASELINE_QUERY || 'harry OR JSTOR']]) {
+      const input = page.locator('input[placeholder="Enter your search here"]').first();
+      await input.fill(term, { timeout: 10_000 });
+      await input.press('Enter');
+      await page.waitForURL(url => url.pathname.endsWith('/search') &&
+        (url.searchParams.get('query') || '').includes(term), { timeout: 10_000 });
+      // Wait for the host's query and success state, avoiding previous-query cards.
+      await page.waitForFunction((term) => {
+        const state = (window as any).__customizationHostProbe.state;
+        const input = document.querySelector<HTMLInputElement>('input[placeholder="Enter your search here"]');
+        return state.Search?.status === 'success' && input?.value === term &&
+          JSON.stringify(state.Search?.searchParams || {}).includes(term) &&
+          document.querySelectorAll('nde-search-result-item-container .search-result-item.card').length > 0;
+      }, term, { timeout: 20_000 });
+      const fixture = await page.evaluate(async () => {
+        const { services, state } = (window as any).__customizationHostProbe;
+        const classes: Record<string, number> = {};
+        const records = Object.values(state.Search?.entities || {}) as any[];
+        for (const record of records) {
+          const type = services.RecordTypeService.detectRecordType(record.pnx) || 'ordinary';
+          classes[type] = (classes[type] || 0) + 1;
+        }
+        // Hash public guest fixture metadata in-browser; never export the PNX/URLs.
+        const bytes = new TextEncoder().encode(JSON.stringify(records.map(record => record.pnx)));
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+          b => b.toString(16).padStart(2, '0')).join('');
+        return { classes, records: records.length, hash,
+          deliveries: Object.keys(state.Delivery?.entities || {}).length,
+          cards: document.querySelectorAll('nde-search-result-item-container .search-result-item.card').length,
+          fields: { fullDisplay: Object.keys(state['full-display'] || {}), search: Object.keys(state.Search || {}) } };
+      });
+      const { fields, ...numeric } = fixture;
+      fixtures.push({ queryClass, ...numeric });
+      samples.push({ phase: queryClass, fields, ...await page.evaluate(() => (window as any).__customizationHostProbe.snapshot()) });
+    }
+    const mixed = fixtures.at(-1)!;
+    expect(mixed.cards, 'Mixed fixture must render ten comparable cards').toBe(10);
+    expect(!!mixed.classes.LIBGUIDES && !!mixed.classes.ordinary &&
+      Object.keys(mixed.classes).some(key => key.startsWith('ELD')),
+    'Real-host gate: supply a stable mixed ELD/LibGuides/ordinary query before five-trial protocol').toBe(true);
+  } finally {
+    await page.evaluate(() => (window as any).__customizationHostProbe?.storeSubscription?.unsubscribe());
+    const path = testInfo.outputPath('customization-host-preflight.json');
+    await writeFile(path, JSON.stringify({ browser: browser.version(), viewport: page.viewportSize(),
+      environment: 'local development proxy; guest; bounded readiness only; no baseline acceptance',
+      contract, fixtures, samples }, null, 2));
+    await testInfo.attach('customization-host-preflight.json', { path, contentType: 'application/json' });
+    // Suppress Playwright's automatic failure DOM snapshot as well as explicit artifacts.
+    await page.goto('about:blank', { timeout: 5_000 });
+  }
+});
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   test(`customization service baseline ${viewport.width}`, async ({ page, browser }, testInfo) => {
     test.setTimeout(240_000);
