@@ -70,6 +70,7 @@ export class LocationInfoService {
     button.setAttribute('type', 'button');
     button.setAttribute('title', `Visit ${libraryInfo.name}`);
     button.setAttribute('aria-label', `Open ${libraryInfo.name} website`);
+    button.style.flexShrink = '0';
     
     // Add Material Icons inline SVG (info icon)
     button.innerHTML = '<svg class="mat-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>';
@@ -80,8 +81,15 @@ export class LocationInfoService {
       window.open(libraryInfo.id, '_blank');
     };
 
-    // Insert button after title
-    titleElement.parentElement?.insertBefore(button, titleElement.nextSibling);
+    // Ensure the title element is a flex container
+    if (titleElement.style.display !== 'flex' && titleElement.style.display !== 'inline-flex') {
+      titleElement.style.display = 'inline-flex';
+      titleElement.style.alignItems = 'center';
+      titleElement.style.gap = '8px';
+    }
+
+    // Insert button as a child of the title element (inside the flex container)
+    titleElement.appendChild(button);
   }
 
   ngOnDestroy(): void {

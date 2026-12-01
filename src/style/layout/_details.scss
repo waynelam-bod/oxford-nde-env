@@ -32,6 +32,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
 
             // Info icon will be added dynamically via location-info component
             &::after {
