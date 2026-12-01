@@ -12,3 +12,5 @@
 - Follow the project’s existing Angular and TypeScript conventions.
 - Use `.noodle.toml` and the Noodle skills for backlog scheduling and implementation workflow.
 - Run only the verification relevant to the change and report the commands and results.
+- Use yarn in project repository management
+- If task can be done in ngrx store, do not use DOM manipulation
