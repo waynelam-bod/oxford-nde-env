@@ -46,6 +46,7 @@ testem.log
 /search-network.log
 /search-snapshot.yml
 proxy-live.log
+build_output.log
 
 # System files
 .DS_Store
