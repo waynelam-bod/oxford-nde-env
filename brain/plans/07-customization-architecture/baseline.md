@@ -6,6 +6,42 @@ Back to [[plans/07-customization-architecture/overview]]; protocol: [[plans/07-c
 - Source: `662d94a`, with planning commit `46038dc` verified as an ancestor. Worktree initially clean. Phase 01 has no predecessor; planning evidence and historical browse/Print & Deliver notes were read. No primary-checkout or Noodle runtime mutation.
 - Runtime code, public interfaces and dependency manifests are unchanged. This harness measures actual `TopbarAnnouncementService`, `PrintDeliverService` and `printDeliverUpdates` against synthetic inputs, not the full application.
 
+## Order 8 remediation step 1: offline provenance audit (2026-12-02)
+
+- **Outcome: missing prerequisite; no dataset or candidate manifest qualifies.** One offline inspection pass, within the 30-minute bound, at source `962c2b3d4ad60430cd11e2588947bec2b58c400f`. Item 8 / adapter ID 8 / "Review the existing mechanism" remains open; completed Item 7 is untouched. This report completes only the authorized audit, not phase 01 or the parent.
+- [x] Read phase-01-baseline.md, baseline.md and testing.md first; [x] inspect existing documentation/test sources and available sanitized evidence; [x] distinguish supported facts from missing provenance; [x] stop before source acquisition, resolver correction or live qualification.
+- Sources inspected: this baseline's dated continuation/discovery sections; [[plans/07-customization-architecture/evidence]]; [[plans/07-customization-architecture/testing]]; `README.md`; asset/topbar READMEs; `tests/customization-lifecycle.spec.ts`; `tests/print-deliver.spec.ts`; `tests/browse-help.spec.ts`; `tests/oxford-components.spec.ts`; `playwright.config.js`; `proxy/proxy.const.mjs`; `src/app/oxford/record-message/record-type.service.ts`. Shared plan/brain/schedule skills, principles and the linked historical Print & Deliver/browse notes were read only; they supply workflow/contract context, not dataset ownership.
+- Available sanitized prior evidence is the checked-in aggregate tables/hashes below. The referenced `tmp/customization-*` attachments are unavailable in this assigned worktree (`tmp/` is absent); their contents were not reconstructed or acquired elsewhere. `test-results/` contains only `.last-run.json` with a pass status and no test identity, source version, dataset or record evidence; it cannot establish fixture qualification.
+
+| Required provenance field | Supported evidence / unavailable prerequisite |
+| --- | --- |
+| Responsible owner and source reference | Repository source and historical evidence references above are available. A responsible dataset owner, owner-supplied record set, approved dataset source/access reference and permission to create/load it are **unavailable**. No institutional contact or maintainer is inferred to own such a dataset. |
+| Environment / view / host release | Historical probes: local development proxy, guest Chromium `159.0.8154.6`, 1440x900, no throttling, view `44OXF_INST:SOLO_NDE` (dated continuation sections below). Approved controlled host/dataset environment is **unavailable**; actual upstream release/version is **unknown**. README compatibility with December 2025 NDE describes package compatibility, not the release observed by those probes. |
+| Date / version / digest | Historical observations are dated 2026-12-01, with source commits and aggregate PNX hashes below. Discovery development build `2736b0d078407a72` is recorded, not a host/dataset version. A dated dataset version, ten-record identity digest and immutable source manifest are **unavailable**. Existing hashes are whole-cache or ordered null-inclusive PNX hashes, not recoverable record aliases or proof of provenance. |
+| Guest access path | Source-only procedure: configured local proxy, native `/nde/home` for the view above with `lang=en`, first native search input, Enter, then native search success. `playwright.config.js` declares port 4201; discovery uses the explicit loopback entry in its test. No access was exercised. Approved controlled-dataset entry, access entitlement, refresh/expiry and teardown responsibilities are **unavailable**; historical connectivity does not prove current access. |
+| Query / scope / sort / page size | Four exhausted queries and outcomes are recorded below; separate `harry`/`JSTOR` probes do not establish a mixed page. Discovery submits text through the native input and requires ten rendered cards; it neither pins nor exports scope, sort, page index or selected page size. Those actual settings and a verified replacement query are **unavailable**; ten visible cards cannot establish selected page size. Scope parameters in the separate single-record Print & Deliver test do not establish discovery settings. |
+| Native search / PNX / delivery / detail consistency | Prior discovery records ten cards, cached records and deliveries per failed candidate, with only 7/10 resolved for one. No per-record cross-contract manifest or supported unlinked-card mapping is available. Print & Deliver's single-record test checks delivery/authentication behavior, not a guest mixed-search manifest or record-message classifier category. Synthetic isolated fixtures are diagnostic only. |
+
+- **Ten ordered record slots:** no source exports an ordinal-to-alias mapping or per-record expected classifier evidence. The ordinals below are missing manifest positions, not invented record aliases. Aggregate category totals cannot reconstruct them.
+
+| Required ordinal | Record alias | Expected classifier category | Per-record source evidence |
+| --- | --- | --- | --- |
+| 1 | Unavailable | Unknown | Unavailable |
+| 2 | Unavailable | Unknown | Unavailable |
+| 3 | Unavailable | Unknown | Unavailable |
+| 4 | Unavailable | Unknown | Unavailable |
+| 5 | Unavailable | Unknown | Unavailable |
+| 6 | Unavailable | Unknown | Unavailable |
+| 7 | Unavailable | Unknown | Unavailable |
+| 8 | Unavailable | Unknown | Unavailable |
+| 9 | Unavailable | Unknown | Unavailable |
+| 10 | Unavailable | Unknown | Unavailable |
+
+- Expected category contract, **not observed per-record assignments**: at least one `LIBGUIDES`, one ELD subtype and one ordinary among ten uniquely resolved cards. `RecordTypeService.detectRecordType` checks the LibGuides original-source prefix first; otherwise legal-deposit rights are required for ELD, followed in order by open-government-licence, ELDOAI source, map type and book fallback. Ordinary means a resolved PNX returning null. Missing PNX is unknown, never ordinary. Raw PNX/classifier-field evidence for each manifest slot is unavailable; safe owner/source references to that evidence are required.
+- No supported replacement candidate emerged. The existing four exhausted queries remain excluded; no new keywords, aliases, host version, scope, sort or categories were guessed. No browser/proxy, host/network query, measurement, runtime/test edit, external data acquisition, primary-checkout edit, Noodle state change or merge occurred.
+- **Scheduler handoff:** stop for missing source/access provenance. Request a separately authorized owner/source acquisition task supplying the fields above (including safe references for restricted evidence), or an evidence-backed native candidate source. Resolver correction remains separately scheduled remediation step 2; it does not supply provenance or authorize live discovery. Steps 3-4, all host/performance/parity gates and phase 02 remain pending. Do not redispatch exhausted host queries under unchanged conditions or infer parent completion from this audit commit.
+- Verification passed: `yarn node -e <inline documentation validator>` resolved all six baseline wikilinks, confirmed all six audit entrypoints reachable from `brain/index.md`, and checked ten explicit missing manifest slots; `git diff --check` passed. Intended-file diff reviewed (baseline only). No runtime tests, typechecks, build or lint were run for this documentation-only audit. Existing unrelated missing brain links are not repaired as part of this step; no brain files were added/removed and indexes remain unchanged.
+
 ## Order 8 read-only remediation audit (2026-12-01)
 
 - Reviewed `tests/customization-lifecycle.spec.ts`, `record-type.service.ts`, the host inventory and prior failed discovery below. No host access, isolated rerun, readiness or long trial was performed. Source at audit: `db4eb0c`. Existing isolated hashes/counts remain historical measurements.
