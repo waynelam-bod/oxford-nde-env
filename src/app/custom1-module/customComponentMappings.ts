@@ -3,7 +3,7 @@ import { LogoComponent } from '../oxford/logo/logo.component';
 import { AnnouncementsComponent } from '../oxford/announcements/announcements.component';
 import { FooterComponent } from '../oxford/footer/footer.component';
 import { TopbarAnnouncementComponent } from '../oxford/topbar-announcement/topbar-announcement.component';
-import { LocationInfoLoaderComponent } from '../oxford/location-info-loader.component';
+import { LocationInfoLoaderComponent } from '../oxford/location-info-loader/location-info-loader.component';
 import { BrowseHelpComponent } from '../oxford/browse-help/browse-help.component';
 
 /**
