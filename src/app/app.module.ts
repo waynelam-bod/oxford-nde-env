@@ -14,6 +14,8 @@ import { NetworkInterceptorService } from './services/network-interceptor.servic
 import { TopbarAnnouncementService } from './oxford/topbar-announcement/topbar-announcement.service';
 import { PrintDeliverService } from './oxford/print-deliver/print-deliver.service';
 import { BrowseNavigationService } from './oxford/browse-help/browse-navigation.service';
+import { FinesPaymentMessageService } from './oxford/account-notice/fines-payment-message.service';
+import { AccountRecordCustomizationService } from './oxford/account-record/account-record-customization.service';
 
 export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter: Router}) => {
    @NgModule({
@@ -41,7 +43,9 @@ export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter:
       private networkInterceptorService: NetworkInterceptorService,
       private topbarAnnouncementService: TopbarAnnouncementService,
       private printDeliverService: PrintDeliverService,
-      private browseNavigationService: BrowseNavigationService
+      private browseNavigationService: BrowseNavigationService,
+      private finesPaymentMessageService: FinesPaymentMessageService,
+      private accountRecordCustomizationService: AccountRecordCustomizationService
     ) {
       router.dispose(); //this prevents the router from being initialized and interfering with the shell app router
       this.networkInterceptorService.init(); //patch fetch/XHR as early as possible, before Primo issues the AlmaRequest call
@@ -65,6 +69,8 @@ export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter:
       this.topbarAnnouncementService.init();
       this.printDeliverService.init();
       this.browseNavigationService.init();
+      this.finesPaymentMessageService.init();
+      this.accountRecordCustomizationService.init();
     }
 
     /**
