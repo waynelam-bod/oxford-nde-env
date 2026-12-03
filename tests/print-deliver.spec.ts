@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env'), quiet: true });
 
 const MMS_ID = '991010939019707026';
 const FULL_DISPLAY = '/nde/fulldisplay?' + new URLSearchParams({
-  query: MMS_ID, tab: 'Everything', search_scope: 'MyInst_and_CI', lang: 'en',
+  query: 'harry potter', tab: 'Everything', search_scope: 'MyInst_and_CI', lang: 'en',
   vid: '44OXF_INST:SOLO_NDE', docid: `alma${MMS_ID}`, adaptor: 'Local Search Engine',
   context: 'L', isFrbr: 'false', isHighlightedRecord: 'false', state: ''
 });
@@ -22,7 +22,15 @@ test('ELD Print & Deliver uses native cards and follows authentication', async (
   // The native link contains a JWT: never save traces, screenshots or video of this session.
   test.skip(!process.env.TEST_USERNAME || !process.env.TEST_PASSWORD, 'Requires .env test login');
   page.setDefaultTimeout(60_000);
-  await page.goto(FULL_DISPLAY, { waitUntil: 'domcontentloaded' });
+  await page.goto('/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en', { waitUntil: 'domcontentloaded' });
+  const search = page.locator('input[placeholder="Enter your search here"]').first();
+  await search.fill(MMS_ID);
+  await search.press('Enter');
+  const recordLink = page.locator(`a[href*="docid=alma${MMS_ID}"]`).first();
+  await expect(recordLink).toBeVisible();
+  await page.evaluate(() => { (window as Window & { printDeliverTestMarker?: boolean }).printDeliverTestMarker = true; });
+  await recordLink.click();
+  expect(await page.evaluate(() => (window as Window & { printDeliverTestMarker?: boolean }).printDeliverTestMarker)).toBe(true);
   const cards = page.locator('nde-view-it-card .view-it-card-container');
   const printLink = page.getByRole('link', { name: /Print & Deliver/ });
   await expect(cards.first()).toContainText('Electronic Legal Deposit');
@@ -43,21 +51,23 @@ test('ELD Print & Deliver uses native cards and follows authentication', async (
   await expect(printLink).toHaveCount(1);
   await expect(printLink).toBeVisible();
   // Return booleans so assertion failures cannot disclose the JWT-bearing href.
-  const eldHref = await cards.first().getByRole('link', { name: /Electronic Legal Deposit/ }).getAttribute('href');
-  const metadata = await printLink.evaluate((element, { mmsId, eldHref }) => {
+  const metadata = await printLink.evaluate((element, mmsId) => {
     const url = new URL((element as HTMLAnchorElement).href);
     return {
       configuredDestination: url.origin === 'https://print-and-deliver.bodleian.ox.ac.uk',
       mmsId: url.searchParams.get('mms_id') === mmsId,
       title: url.searchParams.get('title')?.trim() === 'Harry Potter',
       author: url.searchParams.has('author') && !url.searchParams.get('author')!.includes('$$Q'),
-      eldLink: !!eldHref && url.searchParams.get('link') === eldHref,
+      eldLink: url.searchParams.get('link') === 'https://eld.bodleian.ox.ac.uk/vdc_100083594405.0x000001',
       jwt: !!url.searchParams.get('jwt')
     };
-  }, { mmsId: MMS_ID, eldHref });
+  }, MMS_ID);
   expect(metadata).toEqual({
     configuredDestination: true, mmsId: true, title: true, author: true, eldLink: true, jwt: true
   });
+
+  await page.goto(FULL_DISPLAY, { waitUntil: 'domcontentloaded' });
+  await expect(printLink).toBeVisible();
 
   await page.getByRole('button', { name: 'Open user actions menu button' }).click();
   await page.locator('button').filter({ hasText: /^\s*Sign out\s*$/i }).click();
