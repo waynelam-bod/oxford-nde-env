@@ -15,3 +15,4 @@
 - Use yarn in project repository management
 - If task can be done in ngrx store, do not use DOM manipulation
 - Do not prefer rewrite primo response unless absolutely necessary
+- Consider and minimize the overhead added to the response time of processing
