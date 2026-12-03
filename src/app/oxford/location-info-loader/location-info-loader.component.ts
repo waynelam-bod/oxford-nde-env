@@ -1,5 +1,5 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { LocationInfoService } from '../services/location-info.service';
+import { LocationInfoService } from '../../services/location-info.service';
 
 @Component({
   selector: 'custom-location-info-loader',
