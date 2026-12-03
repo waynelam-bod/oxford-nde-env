@@ -1,8 +1,8 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, map } from 'rxjs';
-import { NavigationEnd, NavigationStart } from '@angular/router';
+import { BehaviorSubject, Subject, map } from 'rxjs';
+import { EventType, NavigationEnd, NavigationStart } from '@angular/router';
 import { SHELL_ROUTER } from '../../injection-tokens';
 import { PrintDeliverService, printDeliverUpdates } from './print-deliver.service';
 
@@ -15,12 +15,13 @@ describe('Print & Deliver', () => {
       selectedId: 'alma1', isLoggedIn: true, jwt: 'test.jwt',
       records: { alma1: { pnx: {
         control: { sourcerecordid: ['1'] },
+        addata: { url: ['http://eld.bodleian.ox.ac.uk/item?a=1&b=2'] },
         display: { rights: ['Legal Deposit; restricted'], identifier: ['VDC: http://eld.bodleian.ox.ac.uk/item'],
           title: ['A & B? #1'], creator: ['Author & Co.$$Qauthority'] }
       } } },
       deliveries: { alma1: { recordId: 'alma1', delivery: { other: 'preserve', electronicServices: [
         { packageName: 'Another service', serviceUrl: 'https://example.org/' },
-        { packageName: 'Electronic Legal Deposit', serviceUrl: 'http://eld.bodleian.ox.ac.uk/item?a=1&b=2' },
+        { packageName: 'Electronic Legal Deposit', serviceUrl: '/view/action/uresolver.do?operation=resolveService' },
         { packageName: 'Last service', serviceUrl: 'https://example.org/last' }
       ] } } }
     };
@@ -36,12 +37,33 @@ describe('Print & Deliver', () => {
     const url = new URL(service.serviceUrl);
     expect(Object.fromEntries(url.searchParams)).toEqual({
       source: 'solo', mms_id: '1', title: 'A & B? #1', author: 'Author & Co.',
-      link: 'http://eld.bodleian.ox.ac.uk/item?a=1&b=2', jwt: 'test.jwt'
+      link: 'https://eld.bodleian.ox.ac.uk/item?a=1&b=2', jwt: 'test.jwt'
     });
     expect(service.hasAccess).toBeFalse();
     expect(service.displayInEmbedViewer).toBeTrue();
     expect(update.delivery?.['other']).toBe('preserve');
     expect(JSON.stringify(input)).toBe(before);
+  });
+
+  it('uses the VDC identifier when the direct URL is not in addata', () => {
+    delete input.records.alma1.pnx.addata;
+    input.records.alma1.pnx.display.identifier = [
+      '$$CISBN$$V123;$$CVDC$$Vhttp://eld.bodleian.ox.ac.uk/item;$$CALMA$$V1'
+    ];
+    const service = services(printDeliverUpdates(input, destination)[0])[2];
+    expect(new URL(service.serviceUrl).searchParams.get('link')).toBe('https://eld.bodleian.ox.ac.uk/item');
+  });
+
+  it('does not create a broken resolver link when no valid direct ELD URL exists', () => {
+    input.deliveries.alma1 = printDeliverUpdates(input, destination)[0];
+    input.records.alma1.pnx.addata.url = [
+      'https://eld.bodleian.ox.ac.uk.example.org/item', 'javascript:alert(1)'
+    ];
+    input.records.alma1.pnx.display.identifier = ['eld.bodleian.ox.ac.uk'];
+    const report = jasmine.createSpy('report missing ELD URL');
+    const [update] = printDeliverUpdates(input, destination, true, report);
+    expect(services(update).some((service: any) => service.oxfordPrintAndDeliver)).toBeFalse();
+    expect(report).toHaveBeenCalledOnceWith('alma1');
   });
 
   it('requires both rights and identifier, or the exact eld_article type', () => {
@@ -116,6 +138,51 @@ describe('Print & Deliver', () => {
     expect(url.searchParams.get('link')).toBe('https://eld.bodleian.ox.ac.uk/second');
     expect(printDeliverUpdates(input, destination)).toEqual([]);
   });
+
+  it('updates after sign-in on a full display reached through host router events', fakeAsync(() => {
+    const state = new BehaviorSubject<any>({
+      'full-display': { selectedRecordId: input.selectedId }, Search: { entities: input.records },
+      Delivery: { entities: input.deliveries }, user: { isLoggedIn: false, jwt: '' }
+    });
+    const events = new Subject<any>();
+    const dispatch = jasmine.createSpy('dispatch');
+    TestBed.configureTestingModule({ providers: [
+      { provide: SHELL_ROUTER, useValue: { events, url: '/nde/home' } },
+      { provide: Store, useValue: { select: (selector: any) => state.pipe(map(selector)), dispatch } },
+      { provide: TranslateService, useValue: { stream: () => new BehaviorSubject(destination) } }
+    ] });
+    const service = TestBed.inject(PrintDeliverService);
+    service.init();
+    events.next({ type: EventType.NavigationStart, url: '/fulldisplay' });
+    events.next({ type: EventType.NavigationEnd, urlAfterRedirects: '/fulldisplay' });
+    tick();
+    expect(dispatch).not.toHaveBeenCalled();
+
+    state.next({ ...state.value, user: { isLoggedIn: true, jwt: 'test.jwt' } });
+    tick();
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    const updated = dispatch.calls.mostRecent().args[0].delivery;
+    expect(services(updated).some((item: any) => item.oxfordPrintAndDeliver)).toBeTrue();
+
+    state.next({ ...state.value, Delivery: { entities: { alma1: updated } } });
+    tick();
+    events.next({ type: EventType.NavigationStart, url: '/search' });
+    tick();
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    const cleaned = dispatch.calls.mostRecent().args[0].delivery;
+    expect(services(cleaned).some((item: any) => item.oxfordPrintAndDeliver)).toBeFalse();
+    state.next({ ...state.value, Delivery: { entities: { alma1: cleaned } } });
+    events.next({ type: EventType.NavigationEnd, urlAfterRedirects: '/search' });
+    tick();
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    events.next({ type: EventType.NavigationStart, url: '/fulldisplay' });
+    events.next({ type: EventType.NavigationEnd, urlAfterRedirects: '/fulldisplay' });
+    tick();
+    expect(dispatch).toHaveBeenCalledTimes(3);
+    expect(services(dispatch.calls.mostRecent().args[0].delivery)
+      .some((item: any) => item.oxfordPrintAndDeliver)).toBeTrue();
+    service.ngOnDestroy();
+  }));
 
   it('watches delayed delivery and translations, dispatches immutably, and stops on destruction', fakeAsync(() => {
     const state = new BehaviorSubject<any>({});
