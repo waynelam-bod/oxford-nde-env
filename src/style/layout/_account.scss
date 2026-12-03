@@ -6,6 +6,42 @@
                 border-radius: var(--mdc-text-button-container-shape) .5rem .5rem var(--mdc-text-button-container-shape) !important;
             }
         }
+
+        .solo-fines-payment-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-top: 16px;
+            padding: 16px;
+            border-left: 4px solid #1976d2;
+            border-radius: 4px;
+            background-color: #eaf4fb;
+            color: #17324d;
+            line-height: 1.5;
+
+            p {
+                margin: 0;
+
+                & + p {
+                    margin-top: 8px;
+                }
+            }
+
+            .solo-fines-payment-icon {
+                display: inline-flex;
+                flex: 0 0 20px;
+                align-items: center;
+                justify-content: center;
+                width: 20px;
+                height: 20px;
+                border: 2px solid currentColor;
+                border-radius: 50%;
+                font-family: sans-serif;
+                font-size: 14px;
+                font-weight: 700;
+                line-height: 1;
+            }
+        }
     
         mat-card {
             border-radius: var(--mdc-outlined-card-container-shape, var(--mat-sys-corner-medium));
