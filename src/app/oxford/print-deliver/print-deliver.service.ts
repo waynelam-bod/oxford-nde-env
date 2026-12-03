@@ -1,5 +1,5 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { EventType, Router } from '@angular/router';
 import { Store, createSelector } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, auditTime, combineLatest, filter, map, startWith } from 'rxjs';
@@ -25,6 +25,32 @@ const values = (value: unknown): string[] =>
   (Array.isArray(value) ? value : [value]).filter((item): item is string => typeof item === 'string');
 const first = (value: unknown): string => values(value)[0] ?? '';
 
+function directEldUrl(candidate: string): string | undefined {
+  try {
+    const url = new URL(candidate.trim());
+    if ((url.protocol !== 'http:' && url.protocol !== 'https:') ||
+        url.hostname !== 'eld.bodleian.ox.ac.uk' || url.username || url.password || url.pathname === '/') {
+      return undefined;
+    }
+    url.protocol = 'https:';
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+function findEldUrl(pnx: { addata?: { url?: unknown }; display?: { identifier?: unknown } } | undefined,
+                    serviceUrl: string): string | undefined {
+  const identifierUrls = values(pnx?.display?.identifier)
+    .map(identifier => identifier.match(/\$\$CVDC\$\$V(.*?)(?:;\$\$C|$)/i)?.[1])
+    .filter((url): url is string => !!url);
+  for (const candidate of [...values(pnx?.addata?.url), ...identifierUrls, serviceUrl]) {
+    const url = directEldUrl(candidate);
+    if (url) return url;
+  }
+  return undefined;
+}
+
 const selectInputs = createSelector(
   (state: any) => state?.['full-display']?.selectedRecordId,
   (state: any) => state?.Search?.entities,
@@ -36,7 +62,7 @@ const selectInputs = createSelector(
 
 /** Build immutable updates, including removal from previously selected/cached records. */
 export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, translatedUrl: unknown,
-                                    inFullDisplay = true): DeliveryEntity[] {
+                                    inFullDisplay = true, onMissingEldUrl?: (id: string) => void): DeliveryEntity[] {
   const { selectedId, records, deliveries, isLoggedIn, jwt } = input;
   const pnx = records?.[selectedId]?.pnx;
   const display = pnx?.display;
@@ -62,33 +88,38 @@ export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, tran
       service.packageName === 'Electronic Legal Deposit' || service.serviceUrl?.includes('eld.bodleian.ox.ac.uk'));
     if (inFullDisplay && id === selectedId && isEld && isLoggedIn === true && typeof jwt === 'string' && jwt &&
         mmsId && destination && eldIndex >= 0 && services[eldIndex].serviceUrl) {
-      const url = new URL(destination);
-      url.searchParams.set('mms_id', mmsId);
-      url.searchParams.set('title', first(display?.title));
-      url.searchParams.set('author', first(display?.creator).split('$$Q')[0]);
-      url.searchParams.set('link', services[eldIndex].serviceUrl!);
-      url.searchParams.set('jwt', jwt);
-      services.splice(eldIndex + 1, 0, {
-        [MARKER]: true,
-        adaptorid: 'ALMA_01',
-        serviceUrl: url.toString(),
-        licenceExist: 'false',
-        packageName: 'Print & Deliver',
-        availiability: '',
-        publicNote: 'To order and receive printed copies of electronic Legal Deposit (eLD) content to your postal address',
-        hasAccess: false,
-        serviceType: 'ELECTRONIC',
-        registrationRequired: false,
-        numberOfFiles: 0,
-        cdlItemAvailable: false,
-        cdl: false,
-        ndeCdlSessionActive: false,
-        fromNetwork: false,
-        displayInEmbedViewer: true,
-        collapse: false,
-        displayExternalViewer: false,
-        shouldDisplayInDigitalViewer: false
-      });
+      const eldUrl = findEldUrl(pnx, services[eldIndex].serviceUrl!);
+      if (!eldUrl) {
+        onMissingEldUrl?.(id);
+      } else {
+        const url = new URL(destination);
+        url.searchParams.set('mms_id', mmsId);
+        url.searchParams.set('title', first(display?.title));
+        url.searchParams.set('author', first(display?.creator).split('$$Q')[0]);
+        url.searchParams.set('link', eldUrl);
+        url.searchParams.set('jwt', jwt);
+        services.splice(eldIndex + 1, 0, {
+          [MARKER]: true,
+          adaptorid: 'ALMA_01',
+          serviceUrl: url.toString(),
+          licenceExist: 'false',
+          packageName: 'Print & Deliver',
+          availiability: '',
+          publicNote: 'To order and receive printed copies of electronic Legal Deposit (eLD) content to your postal address',
+          hasAccess: false,
+          serviceType: 'ELECTRONIC',
+          registrationRequired: false,
+          numberOfFiles: 0,
+          cdlItemAvailable: false,
+          cdl: false,
+          ndeCdlSessionActive: false,
+          fromNetwork: false,
+          displayInEmbedViewer: true,
+          collapse: false,
+          displayExternalViewer: false,
+          shouldDisplayInDigitalViewer: false
+        });
+      }
     }
     // Unchanged inputs and our own dispatch must not cause another store update.
     if (JSON.stringify(original) !== JSON.stringify(services)) {
@@ -101,6 +132,7 @@ export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, tran
 @Injectable({ providedIn: 'root' })
 export class PrintDeliverService implements OnDestroy {
   private subscription?: Subscription;
+  private warnedMissingEldUrlFor?: string;
 
   constructor(private readonly store: Store, private readonly translate: TranslateService,
               @Inject(SHELL_ROUTER) private readonly router: Router) {}
@@ -110,12 +142,17 @@ export class PrintDeliverService implements OnDestroy {
     this.subscription = combineLatest([
       this.store.select(selectInputs), this.translate.stream(TRANSLATION_KEY),
       this.router.events.pipe(
-        filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
-        map(event => event instanceof NavigationEnd && this.isFullDisplay(event.urlAfterRedirects)),
+        filter(event => event.type === EventType.NavigationStart || event.type === EventType.NavigationEnd),
+        map(event => event.type === EventType.NavigationEnd && this.isFullDisplay(event.urlAfterRedirects)),
         startWith(this.isFullDisplay(this.router.url))
       )
     ]).pipe(auditTime(0)).subscribe(([input, url, inFullDisplay]) => {
-      for (const delivery of printDeliverUpdates(input, url, inFullDisplay)) {
+      for (const delivery of printDeliverUpdates(input, url, inFullDisplay, id => {
+        if (this.warnedMissingEldUrlFor !== id) {
+          console.warn('Print & Deliver: no direct ELD URL found for record', id);
+          this.warnedMissingEldUrlFor = id;
+        }
+      })) {
         this.store.dispatch({ type: UPDATE_DELIVERY, delivery });
       }
     });
