@@ -14,3 +14,4 @@
 - Run only the verification relevant to the change and report the commands and results.
 - Use yarn in project repository management
 - If task can be done in ngrx store, do not use DOM manipulation
+- Do not prefer rewrite primo response unless absolutely necessary
