@@ -30,7 +30,14 @@ export class HomeBannerService implements OnDestroy {
 
   init(): void {
     if (this.initialized) {
-      this.renderIfNeeded();
+      // Service was already initialized, but we need to check if banner element still exists
+      // On Primo navigation, the page DOM is rebuilt, so we may need to re-render
+      if (!this.renderedElement || !document.contains(this.renderedElement)) {
+        this.renderedElement = null;
+        this.scheduleRetry(); // Restart retry mechanism for new page
+      } else {
+        this.renderIfNeeded();
+      }
       return;
     }
 
@@ -254,7 +261,8 @@ export class HomeBannerService implements OnDestroy {
   }
 
   private clearBackground(host: HTMLElement): void {
-    host.style.removeProperty('background-image');
+    // Explicitly set to none to override any stylesheet defaults
+    host.style.backgroundImage = 'none';
     host.dataset['homeBannerApplied'] = 'false';
   }
 

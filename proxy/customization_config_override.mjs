@@ -26,7 +26,7 @@ const packageName = readPackageNameFromEnv();
 const base = `custom/${packageName}/assets`;
 
 export const customizationConfigOverride = {
-  favIcon: `${base}/images/favicon.ico`,
+  favIcon: `${base}/icons/favicon.ico`,
   libraryLogo: `${base}/images/library-logo.png`,
   viewSvg: `${base}/icons/custom_icons.svg`,
   homepage: {

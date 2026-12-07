@@ -39,6 +39,31 @@ module.exports = {
     ],
   },
   plugins: [
+    {
+      apply(compiler) {
+        compiler.hooks.thisCompilation.tap('AssetManifest', compilation => {
+          compilation.hooks.processAssets.tap(
+            { name: 'AssetManifest', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT },
+            () => {
+              // Empty placeholder files must not override the host's default assets.
+              const files = compilation.getAssets()
+                .filter(asset => asset.source.size() > 0)
+                .map(asset => asset.name)
+                .sort();
+              const directories = new Set();
+              for (const file of files) {
+                const parts = file.split('/');
+                for (let i = 1; i < parts.length; i++) {
+                  directories.add(parts.slice(0, i).join('/'));
+                }
+              }
+              const manifest = JSON.stringify({ files, directories: [...directories].sort() });
+              compilation.emitAsset('asset-manifest.json', new webpack.sources.RawSource(manifest));
+            }
+          );
+        });
+      }
+    },
     new CopyWebpackPlugin({
       patterns: [
         { from: 'src/assets', to: 'assets',
@@ -80,6 +105,7 @@ module.exports = {
         '@angular/platform-browser': { requiredVersion: 'auto' },
         '@ngx-translate/core': { singleton: true},
         '@ngrx/store': { singleton: true},
+        '@libis/primo-shared-state': { singleton: true, strictVersion: false },
         ...sharedMappings.getDescriptors()
       })
 

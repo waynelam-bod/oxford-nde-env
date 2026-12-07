@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Observable, of } from 'rxjs';
+import { createStateHelper } from '@libis/primo-shared-state';
+import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
 export type RecordType = 'LIBGUIDES' | 'ELDOAI' | 'ELDOPENACCESS' | 'ELDMAP' | 'ELDBOOKS' | null;
@@ -10,20 +11,20 @@ export type RecordType = 'LIBGUIDES' | 'ELDOAI' | 'ELDOPENACCESS' | 'ELDMAP' | '
 })
 export class RecordTypeService {
   private readonly store = inject(Store);
+  private readonly state = createStateHelper(this.store);
 
   /**
    * Get a record by docid from store and detect its type.
    */
   getRecordTypeById(docId: string | null): Observable<{ recordType: RecordType; pnx: any } | null> {
-    return this.store.pipe(
-      map((state: any) => {
-        const search = state?.Search;
+    return this.state.select$(state => state?.Search).pipe(
+      map(search => {
         const entities = search?.entities;
         if (!entities || Object.keys(entities).length === 0) {
           return undefined;
         }
 
-        const resolvedDocId = docId || (search?.ids?.length === 1 ? search.ids[0] : null);
+        const resolvedDocId = docId || (search?.ids?.length === 1 ? String(search.ids[0]) : null);
         if (!resolvedDocId) {
           return null;
         }
@@ -73,10 +74,9 @@ export class RecordTypeService {
    * Get current record from store and detect its type
    */
   getCurrentRecordType(): Observable<{ recordType: RecordType; pnx: any } | null> {
-    return this.store.pipe(
+    return this.state.select$(state => state?.Search).pipe(
       take(1),
-      map((state: any) => {
-        const search = state?.Search;
+      map(search => {
         if (!search?.ids || search.ids.length !== 1) {
           return null;
         }
