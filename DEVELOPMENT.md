@@ -19,7 +19,7 @@ initialized in `src/app/app.module.ts`.
 
 ## Reading Primo shared state
 
-Use `@libis/primo-shared-state`'s `PrimoStateService` facade for state domains
+Thanks to LIBRIS, we Use `@libis/primo-shared-state`'s `PrimoStateService` facade for state domains
 it exposes instead of building duplicate selectors against raw store state.
 Inject the facade and use the domain's Observable, Signal, or Promise API as
 appropriate:
