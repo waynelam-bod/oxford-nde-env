@@ -17,6 +17,36 @@ store, or DOM-watcher logic. The host component mappings are in
 `src/app/custom1-module/customComponentMappings.ts`; shared services are
 initialized in `src/app/app.module.ts`.
 
+## Reading Primo shared state
+
+Use `@libis/primo-shared-state`'s `PrimoStateService` facade for state domains
+it exposes instead of building duplicate selectors against raw store state.
+Inject the facade and use the domain's Observable, Signal, or Promise API as
+appropriate:
+
+```typescript
+class ExampleCustomization {
+  constructor(private readonly primo: PrimoStateService) {}
+
+  readSharedState(): void {
+    const docs$ = this.primo.search.selectAllDocs$();
+    const requests$ = this.primo.account.selectRequestsList$();
+    const jwt$ = this.primo.user.selectJwt$();
+  }
+}
+```
+
+The facade groups state under `search`, `filters`, `user`, `config`, `entity`,
+and `account`. Prefer these typed APIs over `Store.select()` or the package's
+deprecated direct `*StateService` injections when a domain API exists. Account
+state is read-only: the host owns account requests and other ILS mutations.
+
+Use `Store` selectors only for host-owned slices that the shared-state package
+does not expose (for example `Delivery`, `full-display`, or `browse-search`),
+and dispatch host actions only when the customization must integrate with a
+host reducer. Keep those selectors narrow and preserve host ownership rather
+than recreating shared-state APIs locally.
+
 ## Oxford-specific customizations
 
 | Name                                               | Description                                                                                                                                              | Notes                                                                                                                                                                         | Tests available                                                                                                                                                                         |
