@@ -45,11 +45,16 @@ test('hides pickup information for Scan & Deliver on account overview and reques
   const overviewRequest = page.locator('nde-requests-overview li').filter({ hasText: /Scan\s*&\s*Deliver/i });
   await expect(overviewRequest).toHaveCount(1);
   await expect(overviewRequest).not.toContainText(/Pick\s*up\s*:/i);
+  const overviewHold = page.locator('nde-requests-overview li').filter({ hasText: 'Harry Potter. Years 1-3' });
+  await expect(overviewHold).toContainText('Weston Library Level 1');
 
   await page.goto('/nde/account/requests?vid=44OXF_INST:SOLO_NDE&lang=en', { waitUntil: 'domcontentloaded' });
   const request = page.locator('nde-request-item').filter({ hasText: /Scan\s*&\s*Deliver/i });
   await expect(request).toHaveCount(1);
   await expect(request).not.toContainText(/Pick\s*up\s*:/i);
+  const hold = page.locator('nde-request-item').filter({ hasText: 'Harry Potter. Years 1-3' });
+  await expect(hold).toBeVisible();
+  await expect(hold).toContainText('Weston Library Level 1');
 });
 
 test('adds the payment information message after fines results', async ({ page }) => {

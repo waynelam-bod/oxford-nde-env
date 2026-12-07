@@ -1,6 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, map } from 'rxjs';
+import { PrimoStateService } from '@libis/primo-shared-state';
 import {
   AccountRecordCustomizationService,
   deliveryRecordUpdates,
@@ -86,19 +87,28 @@ describe('AccountRecordCustomizationService', () => {
   it('dispatches NgRx updates when account data arrives', fakeAsync(() => {
     const state = new BehaviorSubject({
       account: {
-        requestsList: [{ type: 'photocopies', fourthLine: 'Scan room' }],
-        requestsListCounter: 1,
-        requestsOffset: 0
+        requestsList: [
+          { type: 'photocopies', fourthLine: 'Scan room' },
+          { type: 'holds', fourthLine: 'Library' }
+        ],
+        requestsListCounter: 17,
+        requestsOffset: 10
       },
       Search: { entities: {} },
       Delivery: { entities: {} }
     });
     const dispatch = jasmine.createSpy('dispatch');
     TestBed.configureTestingModule({
-      providers: [{
-        provide: Store,
-        useValue: { select: (selector: (value: unknown) => unknown) => state.pipe(map(selector)), dispatch }
-      }]
+      providers: [
+        {
+          provide: Store,
+          useValue: { select: (selector: (value: unknown) => unknown) => state.pipe(map(selector)), dispatch }
+        },
+        {
+          provide: PrimoStateService,
+          useValue: { search: { selectAllDocs$: () => state.pipe(map(() => [])) } }
+        }
+      ]
     });
 
     const service = TestBed.inject(AccountRecordCustomizationService);
@@ -107,9 +117,9 @@ describe('AccountRecordCustomizationService', () => {
 
     expect(dispatch).toHaveBeenCalledOnceWith({
       type: '[Requests] Done Get Requests List',
-      requestsList: [{ type: 'photocopies' }],
-      requestsListCounter: 1,
-      offset: 0,
+      requestsList: [{ type: 'photocopies' }, { type: 'holds', fourthLine: 'Library' }],
+      requestsListCounter: 17,
+      offset: 10,
       resetTypes: false
     });
 

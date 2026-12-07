@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Subscription, auditTime, combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { PrimoStateService } from '@libis/primo-shared-state';
+import { AppState, PrimoStateService } from '@libis/primo-shared-state';
 
 const UPDATE_REQUESTS = '[Requests] Done Get Requests List';
 const UPDATE_DELIVERY = '[Merge-Delivery] Done merge physical Service links into delivery';
@@ -160,7 +160,7 @@ export class AccountRecordCustomizationService implements OnDestroy {
   private subscription?: Subscription;
 
   constructor(
-    private readonly store: Store,
+    private readonly store: Store<AppState>,
     private readonly primo: PrimoStateService
   ) {}
 
@@ -169,15 +169,16 @@ export class AccountRecordCustomizationService implements OnDestroy {
     this.subscription = new Subscription();
     
     this.subscription.add(
-      this.primo.account.selectRequestsList$().pipe(auditTime(0)).subscribe(requestsList => {
-        const transformedList = requestsWithoutScanPickup(requestsList);
+      this.store.select((state: AppState) => state.account).pipe(auditTime(0)).subscribe(account => {
+        if (!account) return;
+        const transformedList = requestsWithoutScanPickup(account.requestsList);
         if (!transformedList) return;
 
         this.store.dispatch({
           type: UPDATE_REQUESTS,
           requestsList: transformedList,
-          requestsListCounter: undefined,
-          offset: undefined,
+          requestsListCounter: account.requestsListCounter,
+          offset: account.requestsOffset,
           resetTypes: false
         });
       })
