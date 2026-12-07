@@ -59,7 +59,7 @@ test('ELD Print & Deliver uses native cards and follows authentication', async (
       title: url.searchParams.get('title')?.trim() === 'Harry Potter',
       author: url.searchParams.has('author') && !url.searchParams.get('author')!.includes('$$Q'),
       eldLink: url.searchParams.get('link') === 'https://eld.bodleian.ox.ac.uk/vdc_100083594405.0x000001',
-      jwt: !!url.searchParams.get('jwt')
+      jwt: !!url.searchParams.get('jwt') && !url.searchParams.get('jwt')!.includes('"')
     };
   }, MMS_ID);
   expect(metadata).toEqual({
