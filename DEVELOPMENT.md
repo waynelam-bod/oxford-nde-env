@@ -123,7 +123,9 @@ The `prebuild` lifecycle runs `prebuild.js`, which generates build settings
 and configures the bootstrap/module-federation names. The Angular build writes
 to `dist/custom-module`; the `postbuild` lifecycle renames that output to
 `dist/<INST_ID>-<VIEW_ID>/` and creates the corresponding ZIP for manual
-upload as an Alma custom package. Check `build-settings.env` before packaging.
+upload as an Alma custom package. JSON files are excluded from the ZIP; the
+development build may still emit `asset-manifest.json` for local asset checks.
+Check `build-settings.env` before packaging.
 Do not treat a successful local build as a production deployment.
 
 For a compile-only check that deliberately skips package lifecycle scripts,

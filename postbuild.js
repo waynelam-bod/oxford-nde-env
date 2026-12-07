@@ -38,7 +38,12 @@ function renameAndArchive() {
         });
 
         archive.pipe(output);
-        archive.directory(targetPath, path.basename(targetPath)); // This ensures the directory itself is included
+        archive.directory(targetPath, path.basename(targetPath), (entry) => {
+            if (entry.stats.isFile() && entry.name.toLowerCase().endsWith('.json')) {
+                return false;
+            }
+            return entry;
+        }); // This ensures the directory itself is included
         archive.finalize();
     });
 }
