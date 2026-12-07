@@ -3,6 +3,7 @@ import {MatIconModule} from '@angular/material/icon';
 import { LibraryH3lpComponent } from './library-h3lp/library-h3lp.component';
 import { RecordMessageComponent } from '../record-message/record-message.component';
 import { LocationInfoLoaderComponent } from '../location-info-loader/location-info-loader.component';
+import { AssetBaseService } from '../../services/asset-base.service';
 
 @Component({
   selector: 'nde-footer',
@@ -13,6 +14,12 @@ import { LocationInfoLoaderComponent } from '../location-info-loader/location-in
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FooterComponent {
+  readonly logoSrc: string;
+
+  constructor(assetBaseService: AssetBaseService) {
+    this.logoSrc = assetBaseService.resolveAssetUrl('assets/images/bodleian-logo-low.png');
+  }
+
   openChat(event: Event): boolean {
     event.preventDefault();
     if (typeof window === 'undefined') {

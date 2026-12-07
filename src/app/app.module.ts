@@ -47,8 +47,8 @@ export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter:
       private finesPaymentMessageService: FinesPaymentMessageService,
       private accountRecordCustomizationService: AccountRecordCustomizationService
     ) {
-      router.dispose(); //this prevents the router from being initialized and interfering with the shell app router
-      this.networkInterceptorService.init(); //patch fetch/XHR as early as possible, before Primo issues the AlmaRequest call
+      router.dispose();
+      this.networkInterceptorService.init();
     }
 
     ngDoBootstrap(appRef: ApplicationRef) {

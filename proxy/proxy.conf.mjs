@@ -4,16 +4,17 @@ import {deepMerge} from "./proxy-utils.mjs";
 import {applyAlmaRequestOverride} from "./alma-request-override.mjs";
 import {gunzipSync, inflateSync} from "node:zlib";
 
-
-
-
-
+function localServerTarget(req) {
+  const address = req.socket.localAddress;
+  const host = address.includes(':') ? `[${address}]` : address;
+  return `${req.protocol}://${host}:${req.socket.localPort}`;
+}
 
 const proxyRules = [
   {
     context: (path) => path.startsWith('/nde/assets/homepage'),
     target: 'not-needed',
-    router: (req) => `${req.protocol}://${req.get('host')}`,
+    router: localServerTarget,
     changeOrigin: false,
     logLevel: 'debug',
     pathRewrite: (path) => path.replace(/^\/nde\/assets\/homepage\/?/, '/assets/homepage/'),
@@ -21,7 +22,7 @@ const proxyRules = [
   {
     context: ['/nde/homepage.css'],
     target: 'not-needed',
-    router: (req) => `${req.protocol}://${req.get('host')}`,
+    router: localServerTarget,
     changeOrigin: false,
     logLevel: 'debug',
     pathRewrite: { '^/nde/homepage.css$': '/assets/homepage/homepage.css' },
@@ -34,7 +35,7 @@ const proxyRules = [
       '/nde/custom/*/assets/**'
     ],
     target: 'not-needed',
-    router: (req) => `${req.protocol}://${req.get('host')}`,
+    router: localServerTarget,
     changeOrigin: false,
     logLevel: 'debug',
     pathRewrite: (path) =>
@@ -70,12 +71,7 @@ const proxyRules = [
       '/nde/custom/**'
     ],
     target: 'not-needed',
-    router: (req) => {
-      const url = `${req.protocol}://${req.get('host')}`
-      console.log(url);
-      return url;
-
-    },
+    router: localServerTarget,
     secure: true,
     logLevel: 'debug',
     pathRewrite: { '^/nde/custom/.*/': '' },

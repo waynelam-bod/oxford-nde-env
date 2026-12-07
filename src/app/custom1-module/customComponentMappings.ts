@@ -10,7 +10,8 @@ import { BrowseHelpComponent } from '../oxford/browse-help/browse-help.component
  * Maps Primo NDE extension points to custom Angular components.
  * Note: `RecordMessageComponent` (<solo-record-message>) and `LibraryH3lpComponent` (<solo-help>)
  * are hosted inside `nde-footer` (FooterComponent) so they are active across all pages.
- * AlmaRequest overrides are applied in `alma-request-override.ts` and do not require a custom component.
+ * Pickup location customization (blacklist & label rules) is applied by NetworkInterceptorService
+ * to AlmaRequest and AlmaItemRequest XHR responses.
  * LocationInfoLoaderComponent dynamically injects library info icons next to library titles using
  * data from config/library-info.config.ts.
  */

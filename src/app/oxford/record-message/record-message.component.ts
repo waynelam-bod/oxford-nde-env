@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Store } from '@ngrx/store';
+import { createStateHelper } from '@libis/primo-shared-state';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, Subscription, of } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, take } from 'rxjs/operators';
@@ -23,6 +24,7 @@ export class RecordMessageComponent implements OnInit, OnDestroy {
   private static readonly MESSAGE_SELECTOR = '.solo-record-message[data-solo-context]';
 
   private readonly store = inject(Store);
+  private readonly state = createStateHelper(this.store);
   private readonly recordTypeService = inject(RecordTypeService);
   private readonly translate = inject(TranslateService);
   private observer: MutationObserver | null = null;
@@ -40,9 +42,8 @@ export class RecordMessageComponent implements OnInit, OnDestroy {
 
     this.scheduleProcess();
 
-    this.storeSub = this.store
+    this.storeSub = this.state.select$(state => state?.Search?.entities)
       .pipe(
-        map((state: any) => state?.Search?.entities),
         distinctUntilChanged()
       )
       .subscribe(() => {

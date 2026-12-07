@@ -77,6 +77,20 @@ test('adds the validated LibGuides EDelivery link to the availability cards', as
   });
 });
 
+test('reads the LibGuides record from the host store through shared state', async ({ page }) => {
+  await page.goto(LIBGUIDES_URL, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('solo-help')).toBeAttached({ timeout: 30_000 });
+  const recordType = await page.evaluate(async () => {
+    const injector = (document.querySelector('nde-footer') as any)?.ngElementStrategy?.injector;
+    const service = [...injector.records.entries()].find(([token]) => token?.name === 'RecordTypeService')?.[1].value;
+    if (!service) throw new Error('RecordTypeService is unavailable');
+    return new Promise<string | null>(resolve => {
+      service.getRecordTypeById('alma991025213928007026').subscribe((result: any) => resolve(result?.recordType ?? null));
+    });
+  });
+  expect(recordType).toBe('LIBGUIDES');
+});
+
 test('hides the Available status for BOUND locations', async ({ page }) => {
   await page.goto(BOUND_URL, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.getit-location-available, .getit-location-maybe')).toHaveCount(2);
