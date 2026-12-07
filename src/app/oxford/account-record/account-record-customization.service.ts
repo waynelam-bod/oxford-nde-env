@@ -1,6 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Store, createSelector } from '@ngrx/store';
-import { Subscription, auditTime } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { Subscription, auditTime, combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { PrimoStateService } from '@libis/primo-shared-state';
 
 const UPDATE_REQUESTS = '[Requests] Done Get Requests List';
 const UPDATE_DELIVERY = '[Merge-Delivery] Done merge physical Service links into delivery';
@@ -8,41 +10,13 @@ const EDELIVERY_MARKER = 'oxfordLibGuidesEDelivery';
 const EDELIVERY_PACKAGE_NAME = 'Online access from a device outside the university network or via eduroam';
 const EDELIVERY_DESCRIPTION = 'online access from a device outside the university network or via eduroam';
 
-interface AccountState {
-  requestsList?: unknown;
-  requestsListCounter?: number;
-  requestsOffset?: number;
-}
-
-interface AppState {
-  account?: AccountState;
-  Search?: { entities?: Record<string, unknown> };
-  Delivery?: { entities?: Record<string, unknown> };
-}
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 interface DeliveryEntity extends Record<string, unknown> {
   recordId: string;
   delivery: Record<string, unknown>;
 }
-
-interface DeliveryInputs {
-  records: Record<string, unknown> | undefined;
-  deliveries: Record<string, unknown> | undefined;
-}
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const selectAccount = createSelector(
-  (state: AppState) => state.account,
-  account => account
-);
-
-const selectDeliveryInputs = createSelector(
-  (state: AppState) => state.Search?.entities,
-  (state: AppState) => state.Delivery?.entities,
-  (records, deliveries): DeliveryInputs => ({ records, deliveries })
-);
 
 export function requestsWithoutScanPickup(value: unknown): unknown[] | undefined {
   if (!Array.isArray(value)) return undefined;
@@ -185,28 +159,37 @@ export function deliveryRecordUpdates(
 export class AccountRecordCustomizationService implements OnDestroy {
   private subscription?: Subscription;
 
-  constructor(private readonly store: Store<AppState>) {}
+  constructor(
+    private readonly store: Store,
+    private readonly primo: PrimoStateService
+  ) {}
 
   init(): void {
     if (this.subscription) return;
     this.subscription = new Subscription();
+    
     this.subscription.add(
-      this.store.select(selectAccount).pipe(auditTime(0)).subscribe(account => {
-        if (!account) return;
-        const requestsList = requestsWithoutScanPickup(account.requestsList);
-        if (!requestsList) return;
+      this.primo.account.selectRequestsList$().pipe(auditTime(0)).subscribe(requestsList => {
+        const transformedList = requestsWithoutScanPickup(requestsList);
+        if (!transformedList) return;
 
         this.store.dispatch({
           type: UPDATE_REQUESTS,
-          requestsList,
-          requestsListCounter: account.requestsListCounter,
-          offset: account.requestsOffset,
+          requestsList: transformedList,
+          requestsListCounter: undefined,
+          offset: undefined,
           resetTypes: false
         });
       })
     );
+    
     this.subscription.add(
-      this.store.select(selectDeliveryInputs).pipe(auditTime(0)).subscribe(({ records, deliveries }) => {
+      combineLatest([
+        this.primo.search.selectAllDocs$().pipe(
+          map(docs => Object.fromEntries(docs.map((doc, idx) => [`doc_${idx}`, doc])))
+        ),
+        this.store.select((state: any) => state?.Delivery?.entities)
+      ]).pipe(auditTime(0)).subscribe(([records, deliveries]) => {
         for (const delivery of deliveryRecordUpdates(records, deliveries)) {
           this.store.dispatch({ type: UPDATE_DELIVERY, delivery });
         }

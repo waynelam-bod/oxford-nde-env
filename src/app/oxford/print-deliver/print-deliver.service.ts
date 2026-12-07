@@ -1,8 +1,9 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { EventType, Router } from '@angular/router';
-import { Store, createSelector } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription, auditTime, combineLatest, filter, map, startWith } from 'rxjs';
+import { PrimoStateService } from '@libis/primo-shared-state';
 import { SHELL_ROUTER } from '../../injection-tokens';
 
 const TRANSLATION_KEY = 'fulldisplay.constants.pnd_url';
@@ -51,20 +52,25 @@ function findEldUrl(pnx: { addata?: { url?: unknown }; display?: { identifier?: 
   return undefined;
 }
 
-const selectInputs = createSelector(
-  (state: any) => state?.['full-display']?.selectedRecordId,
-  (state: any) => state?.Search?.entities,
-  (state: any) => state?.Delivery?.entities,
-  (state: any) => state?.user?.isLoggedIn,
-  (state: any) => state?.user?.jwt,
-  (selectedId, records, deliveries, isLoggedIn, jwt) => ({ selectedId, records, deliveries, isLoggedIn, jwt })
-);
+const selectInputs = (
+  fullDisplaySelectedId: string | undefined,
+  docs: { pnx?: any }[],
+  deliveries: Record<string, unknown> | undefined,
+  isLoggedIn: boolean | null,
+  jwt: string | undefined
+) => ({
+  selectedId: fullDisplaySelectedId,
+  records: Object.fromEntries(docs.map((doc, idx) => [`doc_${idx}`, doc])) as Record<string, { pnx?: any } | undefined>,
+  deliveries,
+  isLoggedIn,
+  jwt: jwt ?? null
+});
 
 /** Build immutable updates, including removal from previously selected/cached records. */
 export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, translatedUrl: unknown,
                                     inFullDisplay = true, onMissingEldUrl?: (id: string) => void): DeliveryEntity[] {
   const { selectedId, records, deliveries, isLoggedIn, jwt } = input;
-  const pnx = records?.[selectedId]?.pnx;
+  const pnx = selectedId ? records?.[selectedId]?.pnx : undefined;
   const display = pnx?.display;
   const isEld = values(display?.type).includes('eld_article') || (
     values(display?.rights).some(right => right.startsWith('Legal Deposit')) &&
@@ -134,19 +140,29 @@ export class PrintDeliverService implements OnDestroy {
   private subscription?: Subscription;
   private warnedMissingEldUrlFor?: string;
 
-  constructor(private readonly store: Store, private readonly translate: TranslateService,
-              @Inject(SHELL_ROUTER) private readonly router: Router) {}
+  constructor(
+    private readonly store: Store,
+    private readonly primo: PrimoStateService,
+    private readonly translate: TranslateService,
+    @Inject(SHELL_ROUTER) private readonly router: Router
+  ) {}
 
   init(): void {
     if (this.subscription) return;
     this.subscription = combineLatest([
-      this.store.select(selectInputs), this.translate.stream(TRANSLATION_KEY),
+      this.store.select((state: any) => state?.['full-display']?.selectedRecordId),
+      this.primo.search.selectAllDocs$(),
+      this.store.select((state: any) => state?.Delivery?.entities),
+      this.primo.user.selectIsLoggedIn$(),
+      this.primo.user.selectJwt$(),
+      this.translate.stream(TRANSLATION_KEY),
       this.router.events.pipe(
         filter(event => event.type === EventType.NavigationStart || event.type === EventType.NavigationEnd),
         map(event => event.type === EventType.NavigationEnd && this.isFullDisplay(event.urlAfterRedirects)),
         startWith(this.isFullDisplay(this.router.url))
       )
-    ]).pipe(auditTime(0)).subscribe(([input, url, inFullDisplay]) => {
+    ]).pipe(auditTime(0)).subscribe(([fullDisplaySelectedId, docs, deliveries, isLoggedIn, jwt, url, inFullDisplay]) => {
+      const input = selectInputs(fullDisplaySelectedId, docs, deliveries, isLoggedIn, jwt);
       for (const delivery of printDeliverUpdates(input, url, inFullDisplay, id => {
         if (this.warnedMissingEldUrlFor !== id) {
           console.warn('Print & Deliver: no direct ELD URL found for record', id);
