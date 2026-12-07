@@ -47,6 +47,11 @@ and dispatch host actions only when the customization must integrate with a
 host reducer. Keep those selectors narrow and preserve host ownership rather
 than recreating shared-state APIs locally.
 
+For account request-line updates, read the requests list, list counter, and
+offset from the same host account state snapshot: the shared-state facade does
+not expose the list counter or offset. Preserve both when dispatching the host
+request-list action.
+
 ## Oxford-specific customizations
 
 | Name                                               | Description                                                                                                                                              | Notes                                                                                                                                                                         | Tests available                                                                                                                                                                         |
