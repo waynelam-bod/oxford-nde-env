@@ -83,8 +83,11 @@ Run a focused spec when appropriate, for example:
 yarn playwright test tests/browse-help.spec.ts
 ```
 
-Some browser tests need authenticated Primo access. Use locally configured
-test credentials and never add them to source control.
+Playwright tests that cover login-protected pages require a local `.env` file
+with test credentials. SSO sign-in is not supported. Authenticated testing
+works only when `proxy/proxy.const.mjs` points to the staging environment and
+you sign in through Alma's local-login flow. Never commit `.env` or its
+credentials.
 
 ## Build the Alma package
 
