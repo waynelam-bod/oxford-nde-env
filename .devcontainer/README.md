@@ -10,7 +10,7 @@ The existing `build-settings.env` configures the build, and the proxy target is
 defined in `proxy/proxy.const.mjs`. Start the proxy from the container with:
 
 ```sh
-yarn start:proxy --host 0.0.0.0
+yarn start:proxy
 ```
 
 VS Code forwards port 4201. Open

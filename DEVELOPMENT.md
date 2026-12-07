@@ -84,7 +84,7 @@ The supported setup is the VS Code Dev Containers extension with Docker:
 3. Start the Angular dev server and Oxford proxy:
 
    ```sh
-   yarn start:proxy --host 0.0.0.0
+   yarn start:proxy
    ```
 
 4. Open the forwarded port 4201 using the Primo view configured in
