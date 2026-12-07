@@ -58,25 +58,40 @@ const selectInputs = (
   deliveries: Record<string, unknown> | undefined,
   isLoggedIn: boolean | null,
   jwt: string | undefined
-) => ({
-  selectedId: fullDisplaySelectedId,
-  records: Object.fromEntries(docs.map((doc, idx) => [`doc_${idx}`, doc])) as Record<string, { pnx?: any } | undefined>,
-  deliveries,
-  isLoggedIn,
-  jwt: jwt ?? null
-});
+) => {
+  const records: Record<string, { pnx?: any }> = {};
+  for (const [idx, doc] of docs.entries()) {
+    // pnx.control.sourcerecordid is just the MMS ID (e.g., 991010939019707026).
+    // For matching with deliveries, we need to prepend 'alma' to match the delivery key format.
+    const mmsId = (Array.isArray(doc.pnx?.control?.sourcerecordid) ? 
+                   doc.pnx?.control?.sourcerecordid[0] : 
+                   doc.pnx?.control?.sourcerecordid) || `doc_${idx}`;
+    const almaId = typeof mmsId === 'string' && mmsId.match(/^\d+$/) ? `alma${mmsId}` : mmsId;
+    records[almaId] = doc;
+  }
+  return {
+    selectedId: fullDisplaySelectedId,
+    records,
+    deliveries,
+    isLoggedIn,
+    jwt: jwt ?? null
+  };
+};
 
 /** Build immutable updates, including removal from previously selected/cached records. */
 export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, translatedUrl: unknown,
                                     inFullDisplay = true, onMissingEldUrl?: (id: string) => void): DeliveryEntity[] {
-  const { selectedId, records, deliveries, isLoggedIn, jwt } = input;
+  const { selectedId, records, deliveries, isLoggedIn } = input;
+  // Primo stores the JWT JSON-encoded, i.e. wrapped in literal double quotes.
+  const jwt = typeof input.jwt === 'string' ? input.jwt.replace(/^"|"$/g, '') : input.jwt;
   const pnx = selectedId ? records?.[selectedId]?.pnx : undefined;
   const display = pnx?.display;
   const isEld = values(display?.type).includes('eld_article') || (
     values(display?.rights).some(right => right.startsWith('Legal Deposit')) &&
     values(display?.identifier).some(identifier => identifier.includes('eld.bodleian.ox.ac.uk'))
   );
-  const mmsId = first(pnx?.control?.sourcerecordid);
+  const pnxMmsId = first(pnx?.control?.sourcerecordid);
+  
   let destination: URL | undefined;
   if (typeof translatedUrl === 'string' && translatedUrl !== TRANSLATION_KEY) {
     try {
@@ -92,7 +107,20 @@ export function printDeliverUpdates(input: ReturnType<typeof selectInputs>, tran
     const services = original.filter(service => !service[MARKER]);
     const eldIndex = services.findIndex(service =>
       service.packageName === 'Electronic Legal Deposit' || service.serviceUrl?.includes('eld.bodleian.ox.ac.uk'));
-    if (inFullDisplay && id === selectedId && isEld && isLoggedIn === true && typeof jwt === 'string' && jwt &&
+    
+    // Check if this is an ELD record. Use display metadata if available;
+    // only fall back to checking the ELD service presence if display data isn't loaded yet.
+    // If display data is available but doesn't indicate ELD, trust that (don't use ELD service as fallback).
+    const hasDisplay = !!display;
+    const hasEldService = eldIndex >= 0 && !!services[eldIndex]?.serviceUrl;
+    const recordIsEld = isEld || (!hasDisplay && hasEldService);
+    
+    // Use pnx MMS ID if available. For ELD records without pnx data,
+    // the delivery's recordId (Primo's entity key) is typically alma + MMS_ID, which works as a fallback.
+    // However, only use the fallback if it appears to be a valid MMS ID (numeric or alma-prefixed numeric).
+    const mmsId = pnxMmsId || (id === selectedId && /^\d{15}$|^alma\d{15,}$/.test(entity.recordId) ? entity.recordId : '');
+    
+    if (inFullDisplay && id === selectedId && recordIsEld && isLoggedIn === true && typeof jwt === 'string' && jwt &&
         mmsId && destination && eldIndex >= 0 && services[eldIndex].serviceUrl) {
       const eldUrl = findEldUrl(pnx, services[eldIndex].serviceUrl!);
       if (!eldUrl) {

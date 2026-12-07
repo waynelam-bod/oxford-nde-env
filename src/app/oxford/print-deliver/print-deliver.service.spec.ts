@@ -45,6 +45,12 @@ describe('Print & Deliver', () => {
     expect(JSON.stringify(input)).toBe(before);
   });
 
+  it('strips the JSON quotes Primo stores around the JWT', () => {
+    input.jwt = '"test.jwt"';
+    const service = services(printDeliverUpdates(input, destination)[0])[2];
+    expect(new URL(service.serviceUrl).searchParams.get('jwt')).toBe('test.jwt');
+  });
+
   it('uses the VDC identifier when the direct URL is not in addata', () => {
     delete input.records.alma1.pnx.addata;
     input.records.alma1.pnx.display.identifier = [
@@ -146,12 +152,23 @@ describe('Print & Deliver', () => {
     });
     const events = new Subject<any>();
     const dispatch = jasmine.createSpy('dispatch');
-    TestBed.configureTestingModule({ providers: [
-      { provide: SHELL_ROUTER, useValue: { events, url: '/nde/home' } },
-      { provide: Store, useValue: { select: (selector: any) => state.pipe(map(selector)), dispatch } },
-      { provide: TranslateService, useValue: { stream: () => new BehaviorSubject(destination) } }
-    ] });
-    const service = TestBed.inject(PrintDeliverService);
+    const storeMock = { select: (selector: any) => state.pipe(map(selector)), dispatch };
+    const translateMock = { stream: () => new BehaviorSubject(destination) };
+    const routerMock = { events, url: '/nde/home' };
+    const mockPrimoStateService = {
+      search: { selectAllDocs$: () => state.pipe(map((s: any) => Object.values(s.Search?.entities || {}))) },
+      user: {
+        selectIsLoggedIn$: () => state.pipe(map((s: any) => s.user?.isLoggedIn)),
+        selectJwt$: () => state.pipe(map((s: any) => s.user?.jwt))
+      }
+    };
+    
+    const service = new PrintDeliverService(
+      storeMock as any,
+      mockPrimoStateService as any,
+      translateMock as any,
+      routerMock as any
+    );
     service.init();
     events.next({ type: EventType.NavigationStart, url: '/fulldisplay' });
     events.next({ type: EventType.NavigationEnd, urlAfterRedirects: '/fulldisplay' });
@@ -189,12 +206,23 @@ describe('Print & Deliver', () => {
     const translation = new BehaviorSubject<unknown>('fulldisplay.constants.pnd_url');
     const dispatch = jasmine.createSpy('dispatch');
     const events = new BehaviorSubject<any>(new NavigationEnd(1, '/nde/fulldisplay', '/nde/fulldisplay'));
-    TestBed.configureTestingModule({ providers: [
-      { provide: SHELL_ROUTER, useValue: { events, url: '/nde/fulldisplay' } },
-      { provide: Store, useValue: { select: (selector: any) => state.pipe(map(selector)), dispatch } },
-      { provide: TranslateService, useValue: { stream: () => translation } }
-    ] });
-    const service = TestBed.inject(PrintDeliverService);
+    const storeMock = { select: (selector: any) => state.pipe(map(selector)), dispatch };
+    const translateMock = { stream: () => translation };
+    const routerMock = { events, url: '/nde/fulldisplay' };
+    const mockPrimoStateService = {
+      search: { selectAllDocs$: () => state.pipe(map((s: any) => Object.values(s.Search?.entities || {}))) },
+      user: {
+        selectIsLoggedIn$: () => state.pipe(map((s: any) => s.user?.isLoggedIn)),
+        selectJwt$: () => state.pipe(map((s: any) => s.user?.jwt))
+      }
+    };
+    
+    const service = new PrintDeliverService(
+      storeMock as any,
+      mockPrimoStateService as any,
+      translateMock as any,
+      routerMock as any
+    );
     service.init();
     service.init();
     state.next({ 'full-display': { selectedRecordId: input.selectedId }, Search: { entities: input.records },
