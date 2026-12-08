@@ -30,7 +30,7 @@ test('real-host bounded mixed-fixture discovery', async ({ browser }, testInfo) 
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     try {
-      await page.goto('http://127.0.0.1:4201/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
+      await page.goto('/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
         { waitUntil: 'domcontentloaded', timeout: 15_000 });
       await page.locator('solo-help').first().waitFor({ state: 'attached', timeout: 20_000 });
       await page.evaluate(() => {
@@ -185,7 +185,7 @@ test('real-host phase-01 readiness', async ({ page, browser }, testInfo) => {
     };
   });
   try {
-    const response = await page.goto('http://127.0.0.1:4201/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
+    const response = await page.goto('/nde/home?vid=44OXF_INST:SOLO_NDE&lang=en',
       { waitUntil: 'domcontentloaded', timeout: 15_000 });
     expect(response?.status()).toBe(200);
     await page.locator('solo-help').first().waitFor({ state: 'attached', timeout: 20_000 });
@@ -294,13 +294,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     const bundle = result.outputFiles[0].text;
     const samples: CustomizationSample[] = [];
     const fixtureHashes: Record<string, string> = {};
-    await page.route('http://localhost/__customization_fixture__', route => route.fulfill({
+    await page.route('/__customization_fixture__', route => route.fulfill({
       contentType: 'text/html', body: '<!doctype html><html><head></head><body></body></html>'
     }));
 
     for (let trial = 1; trial <= 5; trial++) {
       // A fresh document resets Angular state, prototypes and memoization between trials.
-      await page.goto('http://localhost/__customization_fixture__');
+      await page.goto('/__customization_fixture__');
       await page.addScriptTag({ content: bundle });
       const evidence = await page.evaluate(async ({ trial }) => {
         const api = (window as any).customizationFixture;
