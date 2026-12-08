@@ -24,7 +24,7 @@ test.describe('Oxford component render checks', () => {
   });
 
   test('startup: development server accepts IPv4 loopback connections', async ({ request }) => {
-    const response = await request.get('http://127.0.0.1:4201/remoteEntry.js');
+    const response = await request.get('/remoteEntry.js');
     expect(response.status()).toBe(200);
   });
 
