@@ -13,16 +13,11 @@ are not currently aligned for a wholesale merge. The local
 dependency and build configuration directly could downgrade the framework
 stack and conflict with this project's Angular 19 setup.
 
-The Git histories also have no common ancestor: a normal merge of
-`upstream/main` is refused, and a preview allowing unrelated histories reports
-add/add conflicts in shared files. The upstream project is a generic custom
-module, whereas this repository includes Oxford-specific component mappings,
+The upstream project is a generic custom module, whereas this repository includes Oxford-specific component mappings,
 services, request customizations, and proxy behavior. Taking upstream versions
 of those shared files wholesale could discard or break Oxford functionality.
 
-Do not merge `upstream/main` wholesale. Review upstream changes individually
-and selectively port compatible improvements, preserving Oxford behavior and
-the local Angular/Yarn setup. Treat any deliberate framework-version change as
+Treat any deliberate framework-version change as
 a separate migration, with its own dependency updates and validation.
 
 ## What this project does
@@ -41,7 +36,7 @@ initialized in `src/app/app.module.ts`.
 
 ## Reading Primo shared state
 
-Thanks to LIBRIS, we Use `@libis/primo-shared-state`'s `PrimoStateService` facade for state domains
+Thanks to LIBRIS, we use `@libis/primo-shared-state`'s `PrimoStateService` facade for state domains
 it exposes instead of building duplicate selectors against raw store state.
 Inject the facade and use the domain's Observable, Signal, or Promise API as
 appropriate:
