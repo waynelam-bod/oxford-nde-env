@@ -129,6 +129,13 @@ credentials in `.env`; do not commit credentials or other secrets.
 ## Where to make changes
 
 - Oxford UI and behavior: `src/app/oxford/`
+- Global Primo layout and host-page styling:
+  `src/style/layout/_*.scss`; these files are imported by `src/styles.scss`.
+- Styles for an Oxford Angular component: its colocated
+  `*.component.scss` file under `src/app/oxford/`.
+- Angular Material theme styling: `src/app/styles/m3-theme.scss` and
+  `src/app/styles/_customized-theme.scss`. Angular builds the latter as a
+  separate, non-injected `custom.css` bundle, as configured in `angular.json`.
 - NDE selector-to-component registrations:
   `src/app/custom1-module/customComponentMappings.ts`
 - Host integration and shared services: `src/app/app.module.ts` and
