@@ -3,6 +3,28 @@
 This guide covers the Oxford-specific development workflow. Keep these notes
 separate from the upstream-derived `README.md`.
 
+## Relationship to the upstream repository
+
+This Oxford project and
+[ExLibrisGroup/customModule](https://github.com/ExLibrisGroup/customModule)
+are not currently aligned for a wholesale merge. The local
+[package.json](./package.json) uses Angular 19.1.3 and NgRx 19.0.0, while
+`upstream/main` currently uses Angular 18.2.x and NgRx 18.1.x. Merging its
+dependency and build configuration directly could downgrade the framework
+stack and conflict with this project's Angular 19 setup.
+
+The Git histories also have no common ancestor: a normal merge of
+`upstream/main` is refused, and a preview allowing unrelated histories reports
+add/add conflicts in shared files. The upstream project is a generic custom
+module, whereas this repository includes Oxford-specific component mappings,
+services, request customizations, and proxy behavior. Taking upstream versions
+of those shared files wholesale could discard or break Oxford functionality.
+
+Do not merge `upstream/main` wholesale. Review upstream changes individually
+and selectively port compatible improvements, preserving Oxford behavior and
+the local Angular/Yarn setup. Treat any deliberate framework-version change as
+a separate migration, with its own dependency updates and validation.
+
 ## What this project does
 
 This Angular application is a Module Federation remote loaded by the Alma
