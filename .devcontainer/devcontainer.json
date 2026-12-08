@@ -6,7 +6,7 @@
   "mounts": [
     "source=${devcontainerId}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
-  "postCreateCommand": "sudo chown node:node node_modules && yarn install --frozen-lockfile",
+  "postCreateCommand": "sudo chown node:node node_modules && yarn install --frozen-lockfile && yarn start:proxy",
   "customizations": {
     "vscode": {
       "extensions": ["angular.ng-template"]
