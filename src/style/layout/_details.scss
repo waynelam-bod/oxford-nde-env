@@ -80,3 +80,18 @@ nde-request-form formly-form > formly-field > formly-group {
         order: -1 !important;
     }
 }
+
+/* Display the preferred label - Scan & Deliver */
+nde-request-card[data-qa="AlmaDigitization"] {
+
+    button.request-button {
+        font-size: 0 !important;
+    }
+
+    button.request-button::after {
+        content: "Scan & Deliver";
+        font-size: var(--mdc-filled-button-label-text-size, var(--mat-sys-label-large-size));
+        font-weight: var(--mdc-filled-button-label-text-weight, var(--mat-sys-label-large-weight));
+        white-space: nowrap;
+    }
+}
