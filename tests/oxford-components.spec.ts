@@ -73,6 +73,22 @@ test.describe('Oxford component render checks', () => {
     expect(failedAssets).toEqual([]);
   });
 
+  test('mobile main menu uses the shared dialog shape', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
+    await page.locator('nde-main-menu button').first().click({ timeout: RENDER_TIMEOUT_MS });
+
+    const surface = page.locator('.main-menu-mobile-dialog .mat-mdc-dialog-surface');
+    await expect(surface).toBeVisible({ timeout: RENDER_TIMEOUT_MS });
+    await expect(surface).toHaveCSS('border-radius', '3px');
+
+    await page.evaluate(() => {
+      document.body.style.setProperty('--solo-dialog-container-shape', '11px');
+      document.documentElement.dir = 'rtl';
+    });
+    await expect(surface).toHaveCSS('border-radius', '11px');
+  });
+
   test('nde-logo element exists', async ({ page }) => {
     await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
     await expectExistsWithSlowRender(page, 'nde-logo');

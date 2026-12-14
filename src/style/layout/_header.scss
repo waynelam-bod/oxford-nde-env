@@ -4,6 +4,7 @@
         img[alt="Library Logo"] {
             display: none;
         }
+
     }
     
     /* header top bar */
@@ -48,13 +49,32 @@
         }
     }
 
+    :root & .main-menu-dialog.main-menu-mobile-dialog .mat-mdc-dialog-container {
+        --mdc-dialog-container-shape: var(--solo-dialog-container-shape);
+    }
+
     /* main menu */
     .main-menu-label mat-icon svg path {
     fill: var(--sys-background) !important;
     }
 
+    /* main menu dialog */
+    nde-main-menu-dialog {
+        .show-more-main-menu-out-inner-wrapper-ul {
+            .mat-mdc-button:not(:disabled) {
+                color: var(--mat-menu-item-label-text-color, var(--mat-sys-on-surface));
+            }
+        }
+    }
+
+
     /* user panel */
     nde-user-panel {
+        @media (max-width: 599.98px) {
+            position: relative;
+            inset-inline-end: 5px;
+        }
+
         .user-panel {
             height: 100%;
         }

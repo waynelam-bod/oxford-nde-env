@@ -6,9 +6,9 @@
 
 //import Oxford styles
 @use "src/style/layout/header" as *;
+@use "src/style/layout/homepage" as *;
 @use "src/style/layout/footer" as *;
 @use "src/style/layout/mixins" as *;
-@use "src/style/layout/variables" as *;
 @use "src/style/layout/default" as *;
 @use "src/style/layout/details" as *;
 @use "src/style/layout/resets" as *;

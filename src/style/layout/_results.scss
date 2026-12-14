@@ -34,11 +34,7 @@
             border-radius: var(--mdc-text-button-container-shape) !important;
         }
     }
-    nde-back-to-top {
-        button mat-icon svg path{
-            fill: var(--oxford-off-white);
-        }
-    }
+
     .filters-container, .quick-filters-container {
         .quick-filter-btn.mat-mdc-outlined-button {
             border-radius: var(--mdc-text-button-container-shape) !important;

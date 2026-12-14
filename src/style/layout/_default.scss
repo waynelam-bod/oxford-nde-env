@@ -59,8 +59,6 @@
 
   /* Override */
   --sys-primary: var(--solo-link-color);
-  --sys-primary-container: #FFFFFF;
-  --mdc-dialog-container-shape: 3px;
   --mdc-filled-button-container-shape: 3px;
   --mdc-text-button-container-shape: 3px;
   --sys-primary-container: var(--oxford-umber);
@@ -78,6 +76,10 @@
   /* width */
   --oxford-responsive-width: 100%;
 
+  /* Mainmenu label color. see also _header.scss */
+  --mdc-text-button-label-text-color: var(--sys-background);
+
+
   // Font size
   --solo-tiny-font-size: 0.625rem;
   --solo-small-font-size: 0.75rem;
@@ -94,10 +96,12 @@
   --solo-font-weight-heavy: 600;
 
   //Radius
-  --mdc-elevated-card-container-shape: 3px;
-  --mdc-text-button-container-shape: 3px;
-  --mdc-outlined-card-container-shape: 3px;
-  --mat-autocomplete-container-shape: 3px;
-  --mat-slider-value-indicator-border-radius: 3px;
+  --solo-dialog-container-shape: 3px;
+  --mdc-elevated-card-container-shape: var(--solo-dialog-container-shape);
+  --mdc-text-button-container-shape: var(--solo-dialog-container-shape);
+  --mdc-outlined-card-container-shape: var(--solo-dialog-container-shape);
+  --mat-autocomplete-container-shape: var(--solo-dialog-container-shape);
+  --mat-slider-value-indicator-border-radius: var(--solo-dialog-container-shape);
+  --mdc-dialog-container-shape: var(--solo-dialog-container-shape);
 }
 

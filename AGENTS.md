@@ -16,3 +16,4 @@
 - If task can be done in ngrx store, do not use DOM manipulation
 - Do not prefer rewrite primo response unless absolutely necessary
 - Consider and minimize the overhead added to the response time of processing
+- Do not spin up local server at port 4201 again unless necessary, do not rebuild if existing yarn watch function work the same way.

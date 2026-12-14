@@ -8,11 +8,11 @@
   <link href="./homepage.css" rel="stylesheet">
 </head>
 <body>
-<main class="main-landing-page display-flex flex-column flex-layout-center-center">
+<div class="main-landing-page display-flex flex-column flex-layout-center-center">
   <div class="menu-container width-100">
     <ul role="list" class="menu width-100">
       <li role="listitem">
-        <a id="Opening_hours_link" aria-label="Opening hours" role="link" href="https://www.bodleian.ox.ac.uk/libraries/">
+        <a id="Opening_hours_link" href="https://www.bodleian.ox.ac.uk/libraries/">
           <div class="icon display-flex">
             <img alt="" src="assets/images/homePageImages/clock.svg">
           </div>
@@ -20,7 +20,7 @@
         </a>
       </li>
       <li role="listitem">
-        <a id="FAQ_link" aria-label="FAQ" role="link" href="https://libguides.bodleian.ox.ac.uk/">
+        <a id="FAQ_link" href="https://libguides.bodleian.ox.ac.uk/">
           <div class="icon display-flex">
             <img alt="" src="assets/images/homePageImages/search.svg">
           </div>
@@ -28,7 +28,7 @@
         </a>
       </li>
       <li role="listitem">
-        <a id="Ask_a_librarian_link" aria-label="Ask a librarian" role="link" onclick='return window.open("https://eu.libraryh3lp.com/chat/bodleian-livechat@chat.eu.libraryh3lp.com?identity=Bodleian+Libraries&skin=14009","chat","resizable=1,width=420,height=450"),!1' href="#">
+        <a id="Ask_a_librarian_link" aria-label="Live chat (opens in a new window)" onclick='return window.open("https://eu.libraryh3lp.com/chat/bodleian-livechat@chat.eu.libraryh3lp.com?identity=Bodleian+Libraries&skin=14009","chat","resizable=1,width=420,height=450"),!1' href="#">
           <div class="icon display-flex">
             <img alt="" src="assets/images/homePageImages/book.svg">
           </div>
@@ -36,7 +36,7 @@
         </a>
       </li>
       <li role="listitem">
-        <a id="Search_tips_link" aria-label="Search tips" role="link" href="https://libguides.bodleian.ox.ac.uk/solo/search">
+        <a id="Search_tips_link" href="https://libguides.bodleian.ox.ac.uk/solo/search">
           <div class="icon display-flex">
             <img alt="" src="assets/images/homePageImages/comp_search.svg">
           </div>
@@ -44,7 +44,7 @@
         </a>
       </li>
       <li role="listitem">
-        <a id="Study_room_link" aria-label="Study room" role="link" href="https://www.bodleian.ox.ac.uk/services/group-study-rooms">
+        <a id="Study_room_link" href="https://www.bodleian.ox.ac.uk/services/group-study-rooms">
           <div class="icon display-flex">
             <img alt="" src="assets/images/homePageImages/book.svg">
           </div>
@@ -87,20 +87,20 @@
           <ul role="list">
             <li role="listitem">
               <mat-icon role="img" aria-hidden="false" aria-label="link" fonticon="link" class="mat-icon material-icons mat-ligature-font mat-icon-no-color" data-mat-icon-type="font">link</mat-icon>
-              <span><a href="https://www.bodleian.ox.ac.uk" title="Bodleian Libraries Home Page" target="blank">Bodleian Libraries Home Page</a></span>
+              <span><a href="https://www.bodleian.ox.ac.uk" title="Bodleian Libraries Home Page" aria-label="Bodleian Libraries Home Page (opens in a new tab)" target="_blank" rel="noopener">Bodleian Libraries Home Page</a></span>
             </li>
             <li role="listitem">
               <mat-icon role="img" aria-hidden="false" aria-label="link" fonticon="link" class="mat-icon material-icons mat-ligature-font mat-icon-no-color" data-mat-icon-type="font">link</mat-icon>
-              <span><a href="https://libguides.bodleian.ox.ac.uk/" title="LibGuides" target="blank" rel="noopener">Subject &amp; Research Guides</a></span></li>
+              <span><a href="https://libguides.bodleian.ox.ac.uk/" title="LibGuides" aria-label="Subject &amp; Research Guides (opens in a new tab)" target="_blank" rel="noopener">Subject &amp; Research Guides</a></span></li>
             <li role="listitem">
               <mat-icon role="img" aria-hidden="false" aria-label="link" fonticon="link" class="mat-icon material-icons mat-ligature-font mat-icon-no-color" data-mat-icon-type="font">link</mat-icon>
-              <span><a href="https://www.bodleian.ox.ac.uk/subjects-and-libraries" title="Information to help you identify librarians and library resources for your studies" target="blank" rel="noopener">Find A Library</a></span></li>
+              <span><a href="https://www.bodleian.ox.ac.uk/subjects-and-libraries" title="Information to help you identify librarians and library resources for your studies" aria-label="Find A Library (opens in a new tab)" target="_blank" rel="noopener">Find A Library</a></span></li>
             <li role="listitem">
               <mat-icon role="img" aria-hidden="false" aria-label="link" fonticon="link" class="mat-icon material-icons mat-ligature-font mat-icon-no-color" data-mat-icon-type="font">link</mat-icon>
-              <span><a href="/discovery/jsearch?vid=44OXF_INST:SOLO" title="Oxford's e-journals listed by title. (N.B. Records for all e-journals are also included in SOLO)" target="_blank" rel="noopener" class="md-primoExplore-theme">Journal Search</a> | <a href="https://browzine.com/libraries/1704/subjects" title="Browse our ejournal collections using BrowZine" class="md-primoExplore-theme">BrowZine</a></span></li>
+              <span><a href="/discovery/jsearch?vid=44OXF_INST:SOLO" title="Oxford's e-journals listed by title. (N.B. Records for all e-journals are also included in SOLO)" aria-label="Journal Search (opens in a new tab)" target="_blank" rel="noopener" class="md-primoExplore-theme">Journal Search</a> | <a href="https://browzine.com/libraries/1704/subjects" title="Browse our ejournal collections using BrowZine" aria-label="BrowZine (opens in a new tab)" target="_blank" rel="noopener" class="md-primoExplore-theme">BrowZine</a></span></li>
              <li role="listitem">
               <mat-icon role="img" aria-hidden="false" aria-label="link" fonticon="link" class="mat-icon material-icons mat-ligature-font mat-icon-no-color" data-mat-icon-type="font">link</mat-icon>
-              <span><a href="https://libguides.bodleian.ox.ac.uk/az.php" title="Oxford's collection of bibliographic and reference databases. (N.B. Records for all these databases are also included in SOLO)" target="_blank" rel="noopener" class="md-primoExplore-theme">Databases A-Z</a></a></span></li>
+              <span><a href="https://libguides.bodleian.ox.ac.uk/az.php" title="Oxford's collection of bibliographic and reference databases. (N.B. Records for all these databases are also included in SOLO)" aria-label="Databases A-Z (opens in a new tab)" target="_blank" rel="noopener" class="md-primoExplore-theme">Databases A-Z</a></span></li>
           </ul>
         </div>
       </div>
@@ -109,8 +109,7 @@
   </div>
 
   
-</main>
-</main>
+</div>
 </body>
 </html>
 

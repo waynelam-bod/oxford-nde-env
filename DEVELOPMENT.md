@@ -75,7 +75,7 @@ request-list action.
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | NDE integration and component registration         | Exposes Oxford Angular components as custom elements at Primo NDE extension points and starts shared customization services.                             | The host owns routing and NgRx; registrations are in `customComponentMappings.ts`.                                                                                            | Yes: component/startup smoke tests in `tests/oxford-components.spec.ts`; lifecycle checks in `tests/customization-lifecycle.spec.ts`.                                                   |
 | Logos and asset paths                              | Renders SOLO and Bodleian logos and resolves package-relative image URLs for the footer and NDE logo.                                                    | `AssetBaseService` uses generated build settings; local proxy serves the corresponding assets.                                                                                | Partial: `asset-base.service.spec.ts` checks service construction; `tests/oxford-components.spec.ts` checks loaded logo and favicon assets.                                             |
-| Oxford layout and theme styles                     | Applies Oxford-specific styling to Primo layout areas and provides a Material theme bundle.                                                              | Layout styles are in `src/style/layout/`; Material theme styles are in `src/app/styles/` and are emitted separately as non-injected `custom.css`.                             | No visual regression test found.                                                                                                                                                        |
+| Oxford layout and theme styles                     | Applies Oxford-specific styling to Primo layout areas and provides a Material theme bundle.                                                              | Layout styles are in `src/style/layout/`; Material theme styles are in `src/app/styles/` and are emitted separately as non-injected `custom.css`.                             | Partial: `tests/login-layout.spec.ts` checks login method icons and responsive layout; no visual regression test found.                                                                   |
 | Request form field ordering                        | Reorders Request dialog fields so Item Description precedes Request Type and Terms of Use; shows the digitization general-use notice first when present. | CSS ordering is in `src/style/layout/_details.scss` and targets the host form's `data-qa` fields; it changes presentation only.                                               | No dedicated test found.                                                                                                                                                                |
 | Footer and live chat                               | Provides the Oxford footer, Bodleian logo, LibraryH3lp chat, record-message component, and location-info loader.                                         | Registered as `nde-footer`; chat opens the LibraryH3lp service.                                                                                                               | Partial: `tests/oxford-components.spec.ts` checks footer and chat element presence and the footer logo; chat behavior has no dedicated test.                                            |
 | Homepage banner                                    | Selects a configured background image and changes it when a library scope is selected.                                                                   | Reads `fulldisplay.constants.home_banner`; retries when Primo rebuilds the page DOM.                                                                                          | No dedicated behavior test found. The lifecycle suite checks service readiness only.                                                                                                    |
@@ -126,6 +126,12 @@ credentials in `.env`; do not commit credentials or other secrets.
 - Oxford UI and behavior: `src/app/oxford/`
 - Global Primo layout and host-page styling:
   `src/style/layout/_*.scss`; these files are imported by `src/styles.scss`.
+  Homepage responsive overrides use `_homepage.scss` and are also imported by
+  `m3-theme.scss` for the remote's `custom.css` bundle.
+- Theming and styling: prefer existing CSS custom properties from
+  `src/style/layout/_default.scss` and reference them with `var(--token)`.
+  When a new color is needed, define a named custom property in `_default.scss`
+  and use that token instead of hard-coding the color in individual stylesheets.
 - Styles for an Oxford Angular component: its colocated
   `*.component.scss` file under `src/app/oxford/`.
 - Angular Material theme styling: `src/app/styles/m3-theme.scss` and
@@ -142,6 +148,15 @@ AlmaRequest behavior needs special care: the host owns that transport. Local
 proxy response handling and production XHR interception are separate
 integration paths; preserve their behavior together when changing pickup
 location customizations.
+
+## Accessibility
+
+All user-facing development must meet WCAG 2.2 Level AA. For UI changes, use
+the `wcag-accessibility` skill to audit the local development site in its Primo
+host context, remediate findings in this project, and repeat the audit to
+verify the fixes. Assess the Oxford customizations separately from issues
+owned by the upstream Primo host, and do not start another server on port
+4201 if the existing development server is available.
 
 ## Verify changes
 

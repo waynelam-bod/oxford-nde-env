@@ -95,3 +95,12 @@ nde-request-card[data-qa="AlmaDigitization"] {
         white-space: nowrap;
     }
 }
+
+nde-back-to-top {
+    button {
+        background-color: var(--oxford-shell-grey) !important;
+        mat-icon svg path{
+            fill: var(--oxford-off-white);
+        }
+    }
+}
