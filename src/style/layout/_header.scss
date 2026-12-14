@@ -1,4 +1,8 @@
 .custom-nde-theme {
+    :root & .main-menu-dialog.main-menu-mobile-dialog .mat-mdc-dialog-container {
+        --mdc-dialog-container-shape: var(--solo-dialog-container-shape);
+    }
+
     /* To hide Exlibris logo */
     nde-logo {
         img[alt="Library Logo"] {
@@ -17,7 +21,8 @@
                 margin-left: 1rem;
 
                 a.main-menu-label:not(:disabled),
-                button.show-more-btn {
+                button.show-more-btn,
+                .mat-mdc-button:not(:disabled) {
                     text-decoration: none !important;
                     color: var(--sys-background) !important;
                     &:hover, &:focus {
@@ -47,10 +52,6 @@
         .mat-mdc-dialog-container {
             margin-top: 0.5rem;
         }
-    }
-
-    :root & .main-menu-dialog.main-menu-mobile-dialog .mat-mdc-dialog-container {
-        --mdc-dialog-container-shape: var(--solo-dialog-container-shape);
     }
 
     /* main menu */

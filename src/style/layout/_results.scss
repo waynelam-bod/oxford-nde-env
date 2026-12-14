@@ -8,7 +8,13 @@
             }
         }
     }
-
+    nde-search-results-container {
+        .filters-container {
+            .mat-mdc-button:not(:disabled) {
+                color: var(--solo-link-color);
+            }
+        }
+    }
     nde-search-results {
         .search-results-container {
             border-radius: 0 0 var(--mdc-text-button-container-shape) var(--mdc-text-button-container-shape) !important;
@@ -110,5 +116,11 @@
         border-radius: 4px;
         font-size: 14px;
         line-height: 1.5;
+    }
+
+    nde-expand-collapse {
+        .mat-mdc-button:not(:disabled) {
+            color: var(--solo-link-color);
+        }
     }
 }
