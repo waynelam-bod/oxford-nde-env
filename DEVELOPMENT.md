@@ -132,8 +132,12 @@ credentials in `.env`; do not commit credentials or other secrets.
   `src/style/layout/_default.scss` and reference them with `var(--token)`.
   When a new color is needed, define a named custom property in `_default.scss`
   and use that token instead of hard-coding the color in individual stylesheets.
+- Homepage asset styling lives in `src/assets/homepage/homepage.css`, which is
+  served separately from the Sass bundle. Use shared CSS tokens with fallbacks
+  so it also renders correctly when the host has not loaded the token bundle.
 - Styles for an Oxford Angular component: its colocated
-  `*.component.scss` file under `src/app/oxford/`.
+  `*.component.scss` file under `src/app/oxford/`. Record messages are inserted
+  into the host page, so their active styles are in `src/style/layout/_results.scss`.
 - Angular Material theme styling: `src/app/styles/m3-theme.scss` and
   `src/app/styles/_customized-theme.scss`. Angular builds the latter as a
   separate, non-injected `custom.css` bundle, as configured in `angular.json`.
@@ -157,6 +161,19 @@ host context, remediate findings in this project, and repeat the audit to
 verify the fixes. Assess the Oxford customizations separately from issues
 owned by the upstream Primo host, and do not start another server on port
 4201 if the existing development server is available.
+
+## Google Tag Manager
+
+The custom module loads container `GTM-5955V2S` at startup unless the host has
+already loaded it. Configure a Google tag with the GA4 measurement ID and enable
+history-based page changes in GA4; do not also add a separate history-change
+page-view tag. The container ID alone does not configure GA4.
+
+Before deploying, configure and verify the applicable consent controls and
+review URLs and page titles for personal or sensitive data. This module does
+not implement a consent manager. In GTM Preview and GA4 DebugView, verify the
+initial page and subsequent navigation each produce one page view. The module
+loads asynchronously, so also check navigation during startup.
 
 ## Verify changes
 

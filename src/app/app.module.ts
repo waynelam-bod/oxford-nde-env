@@ -1,13 +1,13 @@
-import {ApplicationRef, DoBootstrap, Injector, NgModule} from '@angular/core';
-import {BrowserModule} from '@angular/platform-browser';
-import {HttpClientModule} from '@angular/common/http';
-import {AppComponent} from './app.component';
-import {createCustomElement, NgElementConstructor} from "@angular/elements";
-import {Router} from "@angular/router";
-import {selectorComponentMap} from "./custom1-module/customComponentMappings";
+import { ApplicationRef, DoBootstrap, Injector, NgModule } from '@angular/core';
+import { BrowserModule } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
+import { AppComponent } from './app.component';
+import { createCustomElement, NgElementConstructor } from "@angular/elements";
+import { Router } from "@angular/router";
+import { selectorComponentMap } from "./custom1-module/customComponentMappings";
 import { CommonModule } from '@angular/common';
 import { AutoAssetSrcDirective } from './services/auto-asset-src.directive';
-import {SHELL_ROUTER} from "./injection-tokens";
+import { SHELL_ROUTER } from "./injection-tokens";
 import { HomeBannerService } from './oxford/home-banner/home-banner.service';
 import { NetworkInterceptorService } from './services/network-interceptor.service';
 import { TopbarAnnouncementService } from './oxford/topbar-announcement/topbar-announcement.service';
@@ -15,6 +15,7 @@ import { PrintDeliverService } from './oxford/print-deliver/print-deliver.servic
 import { BrowseNavigationService } from './oxford/browse-help/browse-navigation.service';
 import { FinesPaymentMessageService } from './oxford/account-notice/fines-payment-message.service';
 import { AccountRecordCustomizationService } from './oxford/account-record/account-record-customization.service';
+import { GoogleTagManagerService } from './services/google-tag-manager.service';
 
 export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter: Router}) => {
    @NgModule({
@@ -43,13 +44,15 @@ export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter:
       private printDeliverService: PrintDeliverService,
       private browseNavigationService: BrowseNavigationService,
       private finesPaymentMessageService: FinesPaymentMessageService,
-      private accountRecordCustomizationService: AccountRecordCustomizationService
+      private accountRecordCustomizationService: AccountRecordCustomizationService,
+      private googleTagManagerService: GoogleTagManagerService
     ) {
       router.dispose();
       this.networkInterceptorService.init();
     }
 
     ngDoBootstrap(appRef: ApplicationRef) {
+      this.googleTagManagerService.init();
       for (const [key, value] of selectorComponentMap) {
         const existingElement = customElements.get(key);
         if (existingElement) {
