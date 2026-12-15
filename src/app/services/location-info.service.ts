@@ -12,13 +12,10 @@ export class LocationInfoService {
 
   private observer: MutationObserver | null = null;
   private libraryMap: Map<string, LibraryInfo> = new Map();
-  private initialized = false;
-
   initialize(): void {
     // Always reconnect the observer when initializing
     // (service may be reused when navigating back to the page)
     this.disconnectObserver();
-    this.initialized = false;
 
     this.loadLibraryData();
   }
