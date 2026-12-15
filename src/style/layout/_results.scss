@@ -117,10 +117,4 @@
         font-size: 14px;
         line-height: 1.5;
     }
-
-    nde-expand-collapse {
-        .mat-mdc-button:not(:disabled) {
-            color: var(--solo-link-color);
-        }
-    }
 }

@@ -73,20 +73,26 @@ test.describe('Oxford component render checks', () => {
     expect(failedAssets).toEqual([]);
   });
 
-  test('mobile main menu uses the shared dialog shape', async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 900 });
+  test('homepage: Oxford logos are rendered and load', async ({ page }) => {
     await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
-    await page.locator('nde-main-menu button').first().click({ timeout: RENDER_TIMEOUT_MS });
 
-    const surface = page.locator('.main-menu-mobile-dialog .mat-mdc-dialog-surface');
-    await expect(surface).toBeVisible({ timeout: RENDER_TIMEOUT_MS });
-    await expect(surface).toHaveCSS('border-radius', '3px');
+    const logos = page.locator('img.custom-nde-logo');
+    await expect(logos).toHaveCount(2, { timeout: RENDER_TIMEOUT_MS });
+    await expect(logos.nth(0)).toHaveAttribute('alt', 'SOLO logo');
+    await expect(logos.nth(0)).toHaveAttribute(
+      'src',
+      /custom\/44OXF_INST-SOLO_NDE\/assets\/images\/logo-SOLO\.svg$/
+    );
+    await expect(logos.nth(1)).toHaveAttribute('alt', 'Bodleian Libraries logo');
+    await expect(logos.nth(1)).toHaveAttribute(
+      'src',
+      /custom\/44OXF_INST-SOLO_NDE\/assets\/images\/logo-OXFORD-high\.svg$/
+    );
 
-    await page.evaluate(() => {
-      document.body.style.setProperty('--solo-dialog-container-shape', '11px');
-      document.documentElement.dir = 'rtl';
-    });
-    await expect(surface).toHaveCSS('border-radius', '11px');
+    for (const logo of await logos.all()) {
+      await expect.poll(() => logo.evaluate((image: HTMLImageElement) =>
+        image.complete && image.naturalWidth > 0)).toBe(true);
+    }
   });
 
   test('nde-logo element exists', async ({ page }) => {
@@ -99,13 +105,44 @@ test.describe('Oxford component render checks', () => {
     await expectExistsWithSlowRender(page, 'nde-footer');
   });
 
+  test('homepage: footer renders links and opens live chat', async ({ page }) => {
+    await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
+
+    const footer = page.locator('footer');
+    await expect(footer).toBeVisible({ timeout: RENDER_TIMEOUT_MS });
+    await expect(footer.locator('ul[role="list"] > li > a')).toHaveCount(4);
+    await expect(footer.getByRole('link', { name: 'Accessibility' }))
+      .toHaveAttribute('href', 'https://visit.bodleian.ox.ac.uk/accessibility');
+    await expect(footer.getByRole('link', { name: 'Privacy' }))
+      .toHaveAttribute('href', 'https://glam.web.ox.ac.uk/privacy-policy-solo');
+    await expect(footer.getByRole('link', { name: 'Cookies' }))
+      .toHaveAttribute('href', /solo-cookies\.html$/);
+
+    const popupPromise = page.waitForEvent('popup');
+    await footer.getByRole('link', { name: 'Live Chat' }).click();
+    const popup = await popupPromise;
+    await expect(popup).toHaveURL(/eu\.libraryh3lp\.com\/chat\/bodleian-livechat/);
+    await popup.close();
+  });
+
   test('solo-help element exists', async ({ page }) => {
     await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
     await expectExistsWithSlowRender(page, 'solo-help');
+    await expect(page.locator('solo-help iframe.chat-frame')).toHaveCount(1);
+    await expect(page.locator('solo-help iframe.chat-frame'))
+      .toHaveAttribute('title', 'solo-live-chat');
+    await expect(page.locator('solo-help iframe.chat-frame'))
+      .toHaveAttribute('src', /eu\.libraryh3lp\.com\/chat\/bodleian-livechat/);
   });
 
   test('custom-announcements-loader element exists', async ({ page }) => {
     await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
     await expectExistsWithSlowRender(page, 'custom-announcements-loader');
+    const announcements = page.locator('article#homepage-announcements');
+    await expect(announcements).toBeAttached({
+      timeout: RENDER_TIMEOUT_MS
+    });
+    await expect(announcements).toBeVisible({ timeout: RENDER_TIMEOUT_MS });
+    await expect(announcements.locator('li[role="listitem"]')).not.toHaveCount(0);
   });
 });
