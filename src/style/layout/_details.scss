@@ -57,50 +57,55 @@
             }
         }
     }
-}
-/* Request dialog: keep Item Description before Request Type and Loan Policies,
-   with the digitization general-use notice first when present. */
-nde-request-form formly-form > formly-field > formly-group {
-    display: flex !important;
-    flex-direction: column !important;
 
-    > formly-field[data-qa="almaDigitization.generalUseLabel"] {
-        order: -4 !important;
-    }
+    /* Request dialog: keep Item Description before Request Type and Loan Policies,
+    with the digitization general-use notice first when present. */
+    nde-request-form formly-form > formly-field > formly-group {
+        display: flex !important;
+        flex-direction: column !important;
 
-    > formly-field[data-qa="almaItemRequest.itemDescription"] {
-        order: -3 !important;
-    }
-
-    > formly-field[data-qa="almaRequest.requestType"] {
-        order: -2 !important;
-    }
-
-    > formly-field[data-qa="almaRequest.termsOfUse"] {
-        order: -1 !important;
-    }
-}
-
-/* Display the preferred label - Scan & Deliver */
-nde-request-card[data-qa="AlmaDigitization"] {
-
-    button.request-button {
-        font-size: 0 !important;
-    }
-
-    button.request-button::after {
-        content: "Scan & Deliver";
-        font-size: var(--mdc-filled-button-label-text-size, var(--mat-sys-label-large-size));
-        font-weight: var(--mdc-filled-button-label-text-weight, var(--mat-sys-label-large-weight));
-        white-space: nowrap;
-    }
-}
-
-nde-back-to-top {
-    button {
-        background-color: var(--oxford-shell-grey) !important;
-        mat-icon svg path{
-            fill: var(--oxford-off-white);
+        > formly-field[data-qa="almaDigitization.generalUseLabel"] {
+            order: -4 !important;
         }
+
+        > formly-field[data-qa="almaItemRequest.itemDescription"] {
+            order: -3 !important;
+        }
+
+        > formly-field[data-qa="almaRequest.requestType"] {
+            order: -2 !important;
+        }
+
+        > formly-field[data-qa="almaRequest.termsOfUse"] {
+            order: -1 !important;
+        }
+    }
+
+    /* Display the preferred label - Scan & Deliver */
+    nde-request-card[data-qa="AlmaDigitization"] {
+        button.request-button {
+            font-size: 0 !important;
+        }
+
+        button.request-button::after {
+            content: "Scan & Deliver";
+            font-size: var(--mdc-filled-button-label-text-size, var(--mat-sys-label-large-size));
+            font-weight: var(--mdc-filled-button-label-text-weight, var(--mat-sys-label-large-weight));
+            white-space: nowrap;
+        }
+    }
+
+    nde-back-to-top {
+        button {
+            background-color: var(--oxford-shell-grey) !important;
+            mat-icon svg path{
+                fill: var(--oxford-off-white);
+            }
+        }
+    }
+
+    // Hide AlmaDigitizationOther request button 
+    nde-location-items-requests {
+        display: none;
     }
 }

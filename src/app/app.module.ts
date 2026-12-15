@@ -1,6 +1,5 @@
 import { ApplicationRef, DoBootstrap, Injector, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { HttpClientModule } from '@angular/common/http';
 import { AppComponent } from './app.component';
 import { createCustomElement, NgElementConstructor } from "@angular/elements";
 import { Router } from "@angular/router";
@@ -26,8 +25,7 @@ export const AppModule = ({providers, shellRouter}: {providers:any, shellRouter:
     exports: [AutoAssetSrcDirective],
     imports: [
       BrowserModule,
-      CommonModule,
-      HttpClientModule
+      CommonModule
     ],
     providers: [...providers, {provide: SHELL_ROUTER, useValue: shellRouter}],
     bootstrap: []
