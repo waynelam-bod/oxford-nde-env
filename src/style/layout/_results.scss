@@ -111,10 +111,10 @@
     .solo-record-message {
         padding: 12px 16px;
         margin-bottom: 16px;
-        background-color: #f5f5f5;
+        background-color: var(--solo-record-message-background, #f5f5f5);
         border-left: 4px solid var(--oxford-traffic-light-yellow);
-        border-radius: 4px;
-        font-size: 14px;
+        border-radius: var(--solo-record-message-radius, 4px);
+        font-size: var(--solo-record-message-font-size, 14px);
         line-height: 1.5;
     }
 }

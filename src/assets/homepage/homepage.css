@@ -8,7 +8,7 @@
 }
 
 .custom-search-bar-container nde-top-bar {
-  background: rgba(0, 33, 71, 0.9) !important;
+  background: var(--solo-home-search-bar-background, rgba(0, 33, 71, 0.9)) !important;
 }
 /* Keep the search heading available to assistive technology. */
 .custom-search-bar-container h1 {
@@ -38,24 +38,18 @@
   }
 }
 
-.main-landing-page .announcements ul[role="list"] li,
-.main-landing-page .getting-help ul[role="list"] li,
-.main-landing-page .about ul[role="list"] li {
+.main-landing-page :is(.announcements, .getting-help, .about) ul[role="list"] li {
   display: flex;
   gap: 0.5rem;
   flex-direction: row;
 }
 
-.main-landing-page .announcements ul[role="list"] li .mat-icon,
-.main-landing-page .getting-help ul[role="list"] li .mat-icon,
-.main-landing-page .about ul[role="list"] li .mat-icon {
+.main-landing-page :is(.announcements, .getting-help, .about) ul[role="list"] li .mat-icon {
   display: flex;
   flex-direction: column;
 }
 
-.main-landing-page .announcements ul[role="list"] li span,
-.main-landing-page .getting-help ul[role="list"] li span,
-.main-landing-page .about ul[role="list"] li span {
+.main-landing-page :is(.announcements, .getting-help, .about) ul[role="list"] li span {
   display: flex;
   flex-direction: column;
 }
@@ -86,7 +80,7 @@
   .main-landing-page .menu-container .menu li a:hover,
   .main-landing-page .menu-container .menu li a:focus {
     transition: box-shadow .3s, transform .3s ease-in-out;
-    box-shadow: 0 0 0.625rem rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 0.625rem var(--solo-home-menu-hover-shadow-color, rgba(0, 0, 0, 0.1));
     transform: translateY(-1.1875rem);
   }
 }
@@ -110,8 +104,8 @@
 
 .main-landing-page .menu-container .menu li a span {
   margin-top: .3125rem;
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: var(--solo-medium-font-size, 1rem);
+  font-weight: var(--solo-font-weight-bold, 500);
   display: flex;
   align-items: center;
   min-height: 2.5rem;
@@ -153,29 +147,29 @@
 
 @media (max-width: 1023px) {
   .main-landing-page .getting-help .getting-help-title {
-    font-size: 1.5rem;
+    font-size: var(--solo-large-font-size, 1.5rem);
   }
 }
 
 .main-landing-page .getting-help .getting-help-content {
-  font-size: 1.125rem;
-  font-weight: 400;
+  font-size: var(--solo-big-font-size, 1.125rem);
+  font-weight: var(--solo-font-weight-normal, 400);
 }
 
 @media (max-width: 1023px) {
   .main-landing-page .getting-help .getting-help-content {
-    font-size: 1rem;
+    font-size: var(--solo-medium-font-size, 1rem);
   }
 }
 
 .main-landing-page .getting-help a {
-  font-weight: 500;
-  font-size: 1rem;
+  font-weight: var(--solo-font-weight-bold, 500);
+  font-size: var(--solo-medium-font-size, 1rem);
 }
 
 @media (max-width: 1023px) {
   .main-landing-page .getting-help a {
-    font-size: 1rem;
+    font-size: var(--solo-medium-font-size, 1rem);
   }
 }
 
@@ -208,24 +202,24 @@
 
 .main-landing-page .useful-link .useful-link-content .useful-link-text {
   padding: 2rem;
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: var(--solo-medium-font-size, 1rem);
+  font-weight: var(--solo-font-weight-normal, 400);
 }
 
 @media (max-width: 1023px) {
   .main-landing-page .useful-link .useful-link-content .useful-link-text {
-    font-size: 1rem;
+    font-size: var(--solo-medium-font-size, 1rem);
   }
 }
 
 .main-landing-page .useful-link .useful-link-content .useful-link-text-description {
   line-height: 2rem;
-  font-size: 1rem;
+  font-size: var(--solo-medium-font-size, 1rem);
 }
 
 @media (max-width: 1023px) {
   .main-landing-page .useful-link .useful-link-content .useful-link-text-description {
-    font-size: 1rem;
+    font-size: var(--solo-medium-font-size, 1rem);
     line-height: 1.4rem;
   }
 }
@@ -244,19 +238,18 @@
   }
 }
 
-.main-landing-page mat-icon.success {
+.main-landing-page mat-icon:is(.success, .warning, .neutral) {
   padding-right: 24px;
+}
+
+.main-landing-page mat-icon.success {
   color: var(--oxford-traffic-light-green);
 }
 
 .main-landing-page mat-icon.warning {
   color: var(--oxford-traffic-light-red);
-  padding-right: 24px;
 }
 
 .main-landing-page mat-icon.neutral {
   color: var(--oxford-charcoal);
-  padding-right: 24px;
 }
-
-
