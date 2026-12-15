@@ -95,6 +95,19 @@ test.describe('Oxford component render checks', () => {
     }
   });
 
+  test('homepage: a custom background image is applied', async ({ page }) => {
+    await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
+
+    const banner = page.locator('.top-bar-background-image');
+    await expect(banner).toBeAttached({ timeout: RENDER_TIMEOUT_MS });
+    await expect(banner).toHaveCSS(
+      'background-image',
+      /url\(["']?[^"')]*\/assets\/homepage\/homepage_[^/"')]+["']?\)/,
+      { timeout: RENDER_TIMEOUT_MS }
+    );
+    await expect(banner).not.toHaveCSS('background-image', /search_background\.svg/);
+  });
+
   test('nde-logo element exists', async ({ page }) => {
     await page.goto(HOME_URL, { waitUntil: 'domcontentloaded' });
     await expectExistsWithSlowRender(page, 'nde-logo');

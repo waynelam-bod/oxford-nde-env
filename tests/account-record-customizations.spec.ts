@@ -99,6 +99,13 @@ test('reads the LibGuides record from the host store through shared state', asyn
 test('hides the Available status for BOUND locations', async ({ page }) => {
   await page.goto(BOUND_URL, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.getit-location-available, .getit-location-maybe')).toHaveCount(2);
+  const libraryTitles = page.locator('.getit-library-title');
+  const infoButtons = libraryTitles.locator('.library-info-button');
+  await expect(libraryTitles).toHaveCount(3);
+  await expect(infoButtons).toHaveCount(3);
+  await expect(infoButtons.first()).toHaveAttribute('aria-label', 'Open Exeter College Library website');
+  await expect(infoButtons.nth(1)).toHaveAttribute('title', 'Visit Weston Library');
+
   const boundAvailability = await page.evaluate(() => {
     const injector = document.querySelector('nde-footer')?.ngElementStrategy?.injector;
     const service = [...injector.records.entries()].find(([token]) => token?.name === 'PrintDeliverService')?.[1].value;
