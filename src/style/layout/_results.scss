@@ -109,6 +109,7 @@
 
     /* Record messages */
     .solo-record-message {
+        clear: both;
         padding: 12px 16px;
         margin-bottom: 16px;
         background-color: var(--solo-record-message-background, #f5f5f5);
@@ -116,5 +117,18 @@
         border-radius: var(--solo-record-message-radius, 4px);
         font-size: var(--solo-record-message-font-size, 14px);
         line-height: 1.5;
+
+        &.red-message {
+            background-color: var(--solo-record-message-alert-background, #ffebee);
+            border-left-color: var(--solo-record-message-alert-border, #d32f2f);
+            color: var(--solo-record-message-alert-text, #c62828);
+        }
+
+        &.solo-record-message-search {
+            padding: 8px 12px;
+            margin: 8px 0;
+            font-size: var(--solo-record-message-search-font-size, 13px);
+            line-height: 1.4;
+        }
     }
 }

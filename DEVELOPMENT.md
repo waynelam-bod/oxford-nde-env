@@ -177,6 +177,9 @@ loads asynchronously, so also check navigation during startup.
 
 ## Verify changes
 
+For CSS-only changes, do not create tests. Verify the affected styling in the
+browser, including responsive and accessibility behavior where relevant.
+
 Run Angular unit tests in the container with Chrome available:
 
 ```sh
