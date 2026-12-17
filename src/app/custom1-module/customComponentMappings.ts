@@ -5,6 +5,7 @@ import { FooterComponent } from '../oxford/footer/footer.component';
 import { TopbarAnnouncementComponent } from '../oxford/topbar-announcement/topbar-announcement.component';
 import { LocationInfoLoaderComponent } from '../oxford/location-info-loader/location-info-loader.component';
 import { BrowseHelpComponent } from '../oxford/browse-help/browse-help.component';
+import { IllCaveatComponent } from '../oxford/ill-caveat/ill-caveat.component';
 
 /**
  * Maps Primo NDE extension points to custom Angular components.
@@ -21,5 +22,6 @@ export const selectorComponentMap = new Map<string, any>([
 	['custom-announcements-loader', AnnouncementsComponent],
 	['custom-topbar-announcement', TopbarAnnouncementComponent],
 	['custom-location-info-loader', LocationInfoLoaderComponent],
-	['nde-footer', FooterComponent]
+	['nde-footer', FooterComponent],
+	['nde-ill-request-top', IllCaveatComponent]
 ]);
