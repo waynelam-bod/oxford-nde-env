@@ -116,13 +116,18 @@
             display: none;
         }
 
+        /* Articles must be requested digitally. */
+        form:has(mat-radio-button.mat-mdc-radio-checked input[value="CR"]) formly-field[data-qa="almaResourceSharing.format"] {
+            display: none;
+        }
+
         /* with digital format, do not display pickup location */
         form:has(mat-radio-button.mat-mdc-radio-checked input[value="DIGITAL"]) formly-field[data-qa="almaResourceSharing.pickupLibrary"] {
             display:none;
         }
 
-        /* hide digital if 'need chaper' is not checked*/
-        form:not(:has(#formly_14_custom-checkbox_specificChapterPages_1.mat-mdc-checkbox-checked)) mat-radio-button:has(input[value="DIGITAL"])
+        /* Hide digital for books unless specific chapters or pages are needed. */
+        form:not(:has(#formly_14_custom-checkbox_specificChapterPages_1.mat-mdc-checkbox-checked)):not(:has(input[type="radio"][value="ARTICLE"]:checked)) mat-radio-button:has(input[value="DIGITAL"])
         {
             display: none;
         }

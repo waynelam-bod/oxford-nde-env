@@ -154,6 +154,8 @@ credentials in `.env`; do not commit credentials or other secrets.
 - Homepage asset styling lives in `src/assets/homepage/homepage.css`, which is
   served separately from the Sass bundle. Use shared CSS tokens with fallbacks
   so it also renders correctly when the host has not loaded the token bundle.
+  Primo scopes this stylesheet to `.home-page-container`; the search banner is
+  outside that container, so its styles must go in `_homepage.scss` instead.
 - Styles for an Oxford Angular component: its colocated
   `*.component.scss` file under `src/app/oxford/`. Record messages are inserted
   into the host page, so their active styles are in `src/style/layout/_results.scss`.

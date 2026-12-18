@@ -1,5 +1,32 @@
 @use './mixins' as mixing;
 
+// Primo scopes homepage.css to .home-page-container, which excludes the search banner.
+.custom-search-bar-container {
+  height: 20rem !important;
+}
+
+.custom-search-bar-container .background-overlay {
+  display: none !important;
+}
+
+.custom-search-bar-container nde-top-bar {
+  background: var(--solo-home-search-bar-background, rgba(0, 33, 71, 0.9)) !important;
+}
+
+/* Keep the search heading available to assistive technology. */
+.custom-search-bar-container h1 {
+  display: block !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .home-page-container .main-landing-page a {
   color: var(--oxford-blue, #002147);
 }
