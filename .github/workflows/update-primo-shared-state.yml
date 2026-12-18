@@ -1,0 +1,57 @@
+name: Update Primo shared state
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-primo-shared-state
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test release selection
+        run: node --test .github/scripts/check-primo-shared-state-release.test.cjs
+      - name: Check latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/libis/primo-shared-state/releases/latest | node .github/scripts/check-primo-shared-state-release.cjs
+      - name: Enable Yarn
+        if: steps.release.outputs.update == 'true'
+        run: corepack enable && corepack prepare yarn@1.22.22 --activate
+      - name: Update dependency
+        if: steps.release.outputs.update == 'true'
+        env:
+          RELEASE_URL: ${{ steps.release.outputs.url }}
+        run: yarn add --ignore-scripts --non-interactive "@libis/primo-shared-state@$RELEASE_URL"
+      - name: Open update pull request
+        if: steps.release.outputs.update == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/primo-shared-state
+          add-paths: |
+            package.json
+            yarn.lock
+          commit-message: "Update Primo shared state to ${{ steps.release.outputs.version }}"
+          title: "Update Primo shared state to ${{ steps.release.outputs.version }}"
+          body: |
+            Updates the pinned LIBIS release asset and Yarn lockfile.
+
+            Review the [upstream release](https://github.com/libis/primo-shared-state/releases/tag/${{ steps.release.outputs.version }}) and compatibility with Oxford's Primo host.
+            Run the relevant build and tests and verify shared-state behavior in the host before merging.

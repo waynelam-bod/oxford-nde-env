@@ -54,7 +54,14 @@ build_output.log
 Thumbs.db
 
 #AI files
-.github
+.github/*
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/update-primo-shared-state.yml
+!.github/scripts/
+.github/scripts/*
+!.github/scripts/check-primo-shared-state-release.cjs
+!.github/scripts/check-primo-shared-state-release.test.cjs
 todos.md
 patches
 brain/*

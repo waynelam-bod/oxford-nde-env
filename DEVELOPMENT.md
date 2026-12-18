@@ -81,6 +81,16 @@ and dispatch host actions only when the customization must integrate with a
 host reducer. Keep those selectors narrow and preserve host ownership rather
 than recreating shared-state APIs locally.
 
+The **Update Primo shared state** GitHub Actions workflow checks for a newer
+stable LIBIS release weekly and can also be run manually. It opens or updates a
+pull request with the release asset URL and `yarn.lock`; installs stay pinned
+until that pull request is merged. Enable Actions and allow GitHub Actions to
+create pull requests in the repository settings. The workflow needs contents
+and pull-request write permissions. Pull requests created with `GITHUB_TOKEN`
+do not normally trigger other workflows, so run any required checks separately.
+Review the upstream release, build and test the change, and verify compatibility
+with Oxford's Primo host before merging.
+
 For account request-line updates, read the requests list, list counter, and
 offset from the same host account state snapshot: the shared-state facade does
 not expose the list counter or offset. Preserve both when dispatching the host
@@ -123,7 +133,17 @@ The supported setup is the VS Code Dev Containers extension with Docker:
    yarn start:proxy
    ```
 
-4. Open the forwarded port 4201 using the Primo view configured in
+4. In a separate terminal, start the development build watcher and leave it
+   running alongside the proxy:
+
+   ```sh
+   yarn watch
+   ```
+
+   This should rebuilt automatically, refresh the page to see them without restarting
+   the proxy.
+
+5. Open the forwarded port 4201 using the Primo view configured in
    `build-settings.env`:
 
    ```text
