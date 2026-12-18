@@ -1837,9 +1837,9 @@
   resolved "https://registry.npmjs.org/@leichtgewicht/ip-codec/-/ip-codec-2.0.5.tgz"
   integrity sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==
 
-"@libis/primo-shared-state@https://github.com/libis/primo-shared-state/releases/download/2026.11.2/libis-primo-shared-state-2026.11.2.tgz":
-  version "2026.11.2"
-  resolved "https://github.com/libis/primo-shared-state/releases/download/2026.11.2/libis-primo-shared-state-2026.11.2.tgz#bb78ba0160dabf3b7175b63fbd73fdf3e79c95ec"
+"@libis/primo-shared-state@https://github.com/libis/primo-shared-state/releases/download/2026.12.1/libis-primo-shared-state-2026.12.1.tgz":
+  version "2026.12.1"
+  resolved "https://github.com/libis/primo-shared-state/releases/download/2026.12.1/libis-primo-shared-state-2026.12.1.tgz#8a5898e1ef76acbdee57b019778b6fcdb913637b"
 
 "@listr2/prompt-adapter-inquirer@2.0.18":
   version "2.0.18"
