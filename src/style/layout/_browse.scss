@@ -1,1 +1,54 @@
 
+.custom-nde-theme {
+  nde-browse-search-container {
+    #browse-text {
+      box-sizing: border-box;
+      max-width: 72ch;
+      margin: 2rem auto;
+      padding-inline: 1rem;
+      color: var(--sys-on-surface);
+      font: var(--sys-body-large);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+
+      h2,
+      h3 {
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      h2 {
+        margin: 0 0 1rem;
+        font-size: 1.75rem;
+      }
+
+      h3 {
+        margin: 2rem 0 .75rem;
+        font-size: 1.25rem;
+      }
+
+      p {
+        margin: 0 0 1rem;
+      }
+
+      ul {
+        margin-block: .5rem 1.5rem;
+        padding-inline-start: 1.5rem;
+        list-style: disc;
+      }
+
+      li {
+        margin-block: .5rem;
+      }
+
+      ul ul {
+        margin-block: .5rem;
+      }
+
+      a {
+        color: var(--sys-primary);
+        text-decoration: underline;
+      }
+    }
+  }
+}
