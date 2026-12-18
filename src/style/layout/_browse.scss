@@ -1,6 +1,17 @@
 
 .custom-nde-theme {
   nde-browse-search-container {
+    .browse-page:has(#browse-text) > .flex-row {
+      > nde-browse-home-page:empty {
+        display: none;
+      }
+
+      > ng-component {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+    }
+
     #browse-text {
       box-sizing: border-box;
       max-width: 72ch;
