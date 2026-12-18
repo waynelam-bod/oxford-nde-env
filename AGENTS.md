@@ -13,7 +13,5 @@
 - Use `.noodle.toml` and the Noodle skills for backlog scheduling and implementation workflow.
 - Run only the verification relevant to the change and report the commands and results.
 - Use yarn in project repository management
-- If task can be done in ngrx store, do not use DOM manipulation
-- Do not prefer rewrite primo response unless absolutely necessary
-- Consider and minimize the overhead added to the response time of processing
-- Do not spin up local server at port 4201 again unless necessary, do not rebuild if existing yarn watch function work the same way.
+- Look at `UI customization priority` in `DEVELOPMENT.md` for principal and priority on methodology in customization.
+- Do not spin up local server at port 4201 again unless necessary, do not rebuild unecessarily if existing yarn watch function serve the same purpose.

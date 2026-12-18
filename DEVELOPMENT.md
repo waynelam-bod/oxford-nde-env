@@ -36,7 +36,7 @@ initialized in `src/app/app.module.ts`.
 
 ## UI customization priority
 
-Choose the least invasive approach that meets the requirement:
+Choose the least invasive approach that meets the requirement, consider minimize overhead and footprint added to the response time of processing of the system:
 
 1. Use CSS/SCSS for presentation when it meets the requirement without
    compromising semantics, keyboard order, or accessibility.
