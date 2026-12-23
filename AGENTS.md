@@ -14,4 +14,5 @@
 - Run only the verification relevant to the change and report the commands and results.
 - Use yarn in project repository management
 - Look at `UI customization priority` in `DEVELOPMENT.md` for principal and priority on methodology in customization.
+- Treat `DEVELOPMENT.md` as the documentation index; read only the linked architecture, customization, or workflow guide relevant to the task.
 - Do not spin up local server at port 4201 again unless necessary, do not rebuild unecessarily if existing yarn watch function serve the same purpose.

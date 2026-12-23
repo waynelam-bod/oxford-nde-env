@@ -87,7 +87,7 @@ export const LIBRARY_INFO_LINKS: LibraryInfo[] = [
   { name: "St Anne's College Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
   { name: "St Antony's College Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
   { name: "St Benet's Hall Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
-  { name: "St Catherine's College Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
+  { name: "St Catherine's Coll Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
   { name: "St Cross College Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
   { name: "St Edmund Hall Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
   { name: "St Hilda's College Library", id: "https://libguides.bodleian.ox.ac.uk/colleges" },
